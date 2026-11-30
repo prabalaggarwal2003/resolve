@@ -12,7 +12,7 @@ import {
   type PermissionTabKey,
 } from '@/lib/permissions';
 
-type User = { role?: string; permissions?: Record<string, 'read' | 'write' | null>; isSuperAdmin?: boolean };
+type User = NonNullable<ReturnType<typeof getStoredUser>>;
 
 const navItem = (href: string, icon: string, label: string, active: boolean, onNavigate?: () => void) => (
   <Link
