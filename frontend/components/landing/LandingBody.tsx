@@ -13,7 +13,7 @@ const MODULE_STRIP = [
   { name: 'Partners', soon: false },
   { name: 'Procurement', soon: false },
   { name: 'Maintenance', soon: false },
-  { name: 'Issues', soon: true },
+  { name: 'Issues', soon: false },
 ] as const;
 
 const MODULES = [
@@ -56,7 +56,7 @@ const MODULES = [
       'Comments & files',
       'Resolution history',
     ],
-    soon: true,
+    soon: false,
   },
   {
     key: 'reports',
@@ -177,22 +177,24 @@ function QrPanel() {
 export default function LandingBody() {
   return (
     <>
-      {/* 1. Hero */}
-      <section className="relative z-10 flex flex-col items-center justify-center text-center px-6 pt-36 pb-20">
+      {/* 1. Hero — fills the rest of the first screen under the nav and wordmark */}
+      <section className="relative z-10 min-h-[calc(100svh-6rem-120px)] flex flex-col items-center justify-center text-center px-6">
         <Reveal>
-          <h1 className="text-xl sm:text-6xl lg:text-4xl font-extrabold text-gray-100 tracking-tight leading-[1.08] mb-6 max-w-4xl mt-2">
-            Manage assets, partners &amp; operations
-            <span className="block text-gray-500 mt-1">— all in one place.</span>
+          <h1 className="text-3xl sm:text-6xl lg:text-6xl font-extrabold text-gray-100 tracking-tight leading-[1.08] mb-6 max-w-4xl mt-2">
+            From Chaos, To Control
+            {/* Manage assets, partners &amp; operations
+            <span className="block text-gray-500 mt-1">— all in one place.</span> */}
           </h1>
         </Reveal>
         <Reveal delay={80}>
           <p className="text-gray-500 text-base sm:text-lg leading-relaxed max-w-3xl mb-10">
             Track what you own, who you work with, where everything is and what needs attention.
-            Resolve connects day-to-day operations so your organization runs from one system.
+            <br/>
+            resolve connects day-to-day operations so your organization runs from one system.
           </p>
         </Reveal>
         <Reveal delay={140}>
-          <div className="flex flex-col sm:flex-row items-center gap-3 mb-14">
+          <div className="flex flex-col sm:flex-row items-center gap-3">
             <Link
               href="/signup"
               className="inline-flex items-center justify-center px-8 py-4 bg-gray-100 text-gray-950 rounded-xl font-bold text-base hover:bg-white transition-all shadow-xl no-underline"
@@ -207,46 +209,10 @@ export default function LandingBody() {
             </a>
           </div>
         </Reveal>
-
-        <Reveal delay={200}>
-          <div className="w-full max-w-3xl mx-auto mt-3">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500 mb-4">
-              One connected system
-            </p>
-            <div className="rounded-2xl border border-gray-700/50 bg-gray-900/40 backdrop-blur-sm px-3 py-3 sm:px-5 sm:py-4">
-              <div className="flex flex-wrap items-center justify-center gap-y-2">
-                {MODULE_STRIP.map((m, i) => (
-                  <div key={m.name} className="flex items-center">
-                    {i > 0 && (
-                      <span
-                        aria-hidden
-                        className="mx-1.5 sm:mx-2 h-px w-3 sm:w-5 bg-gradient-to-r from-gray-600 to-gray-500 shrink-0"
-                      />
-                    )}
-                    <span
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-sm ${
-                        m.soon
-                          ? 'border-amber-500/30 bg-amber-500/5 text-gray-300'
-                          : 'border-gray-700/70 bg-gray-950/50 text-gray-200'
-                      }`}
-                    >
-                      {m.name}
-                      {m.soon && (
-                        <span className="text-[8px] uppercase tracking-wider text-amber-400/90 font-semibold mt-1">
-                          Soon
-                        </span>
-                      )}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </Reveal>
       </section>
 
       {/* 2. Problem */}
-      <section className="relative z-10 w-full py-24 px-6 border-t border-gray-800/50">
+      <section className="relative z-10 w-full pb-24 px-6">
         <div className="max-w-5xl mx-auto">
           <Reveal className="text-center mb-12 -mt-4">
             <SectionLabel>The problem</SectionLabel>
@@ -320,6 +286,42 @@ export default function LandingBody() {
             </p>
           </Reveal>
 
+          <Reveal delay={40}>
+            <div className="w-full max-w-3xl mx-auto mb-14">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500 mb-4 text-center">
+                One connected system
+              </p>
+              <div className="rounded-2xl border border-gray-700/50 bg-gray-900/40 backdrop-blur-sm px-3 py-3 sm:px-5 sm:py-4">
+                <div className="flex flex-wrap items-center justify-center gap-y-2">
+                  {MODULE_STRIP.map((m, i) => (
+                    <div key={m.name} className="flex items-center">
+                      {i > 0 && (
+                        <span
+                          aria-hidden
+                          className="mx-1.5 sm:mx-2 h-px w-3 sm:w-5 bg-gradient-to-r from-gray-600 to-gray-500 shrink-0"
+                        />
+                      )}
+                      <span
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-sm ${
+                          m.soon
+                            ? 'border-amber-500/30 bg-amber-500/5 text-gray-300'
+                            : 'border-gray-700/70 bg-gray-950/50 text-gray-200'
+                        }`}
+                      >
+                        {m.name}
+                        {m.soon && (
+                          <span className="text-[8px] uppercase tracking-wider text-amber-400/90 font-semibold mt-1">
+                            Soon
+                          </span>
+                        )}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </Reveal>
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {MODULES.map((mod, i) => (
               <Reveal key={mod.key} delay={i * 60}>
@@ -364,11 +366,11 @@ export default function LandingBody() {
             </h2>
             <p className="text-gray-500 text-base leading-relaxed mb-4 max-w-md">
               Put a code on every asset. Anyone who scans sees only what they’re allowed to —
-              details, history and soon a direct path to report a problem.
+              details, history, and a direct path to report a problem.
             </p>
             <p className="text-sm text-gray-600 leading-relaxed max-w-md">
-              When Issue Management launches, that same scan becomes the start of assignment,
-              notification, and resolution — without redesigning how people find the asset.
+              That same scan is the start of assignment, notification, and resolution — without
+              redesigning how people find the asset.
             </p>
           </Reveal>
           <Reveal delay={100}>
@@ -514,7 +516,7 @@ export default function LandingBody() {
               Already in Excel? Keep going.
             </h2>
             <p className="text-gray-500 leading-relaxed max-w-md">
-              Upload your inventory, map columns to Resolve, validate, preview, then import.
+              Upload your inventory, map columns to resolve, validate, preview, then import.
               No need to retype what you’ve already built.
             </p>
           </Reveal>
@@ -553,7 +555,7 @@ export default function LandingBody() {
             Bring your entire organization into one place
             </h2>
             <p className="text-gray-500 text-base sm:text-lg mb-8 max-w-xl mx-auto leading-relaxed">
-              Start organizing assets, partners and day-to-day work with Resolve.
+              Start organizing assets, partners and day-to-day work with resolve.
               No complicated setup.
             </p>
             <Link

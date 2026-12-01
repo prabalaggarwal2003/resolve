@@ -7,6 +7,7 @@ import DashboardNav from './DashboardNav';
 import { NotificationProvider } from '@/contexts/NotificationContext';
 import { OrgCurrencyProvider, useOrgCurrency, useOrgTimezone } from '@/contexts/OrgCurrencyContext';
 import ProtectedRoute from '@/components/ProtectedRoute';
+import HelpButton from '@/components/help/HelpButton';
 import { useAuth } from '@/contexts/AuthContext';
 import { refreshStoredUser } from '@/lib/permissions';
 import { apiUrl } from '@/lib/api';
@@ -72,6 +73,7 @@ function SidebarPanel({
         >
           resolve
         </Link>
+        <HelpButton className="ml-auto mt-[6px]" />
       </div>
 
       <div className="flex-1 min-h-0 overflow-y-auto px-3 py-4 md:py-4">
@@ -182,7 +184,10 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
             ) : (
               <div className="w-9 shrink-0" aria-hidden />
             )}
-            <BrandLink className="ml-auto shrink-0" />
+            <div className="ml-auto flex items-center gap-3 shrink-0">
+              <HelpButton />
+              <BrandLink className="shrink-0" />
+            </div>
           </header>
 
           {/* Mobile drawer */}

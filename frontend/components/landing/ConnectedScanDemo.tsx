@@ -109,7 +109,7 @@ export default function ConnectedScanDemo() {
             How it works in practice
           </p>
           <p className="text-sm text-gray-400 mt-1">
-            Scan an asset QR — Resolve surfaces the connected record.
+            Scan an asset QR — resolve surfaces the connected record.
           </p>
         </div>
         <div className="flex flex-wrap gap-1.5">

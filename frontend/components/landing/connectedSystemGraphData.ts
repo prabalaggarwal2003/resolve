@@ -33,7 +33,7 @@ export type GraphEdgeDef = {
 export const CONNECTED_SYSTEM_NODES: GraphNodeDef[] = [
   {
     id: 'resolve',
-    label: 'Resolve',
+    label: 'resolve',
     x: 0,
     y: 0,
     mobileX: 0,
@@ -42,7 +42,7 @@ export const CONNECTED_SYSTEM_NODES: GraphNodeDef[] = [
     stage: 0,
     hub: true,
     tooltip: {
-      title: 'Resolve',
+      title: 'resolve',
       subtitle: 'One connected operations system',
     },
   },

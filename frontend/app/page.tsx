@@ -388,7 +388,7 @@ export default function HomePage() {
 			</header>
 
 			{/* ── Giant faded wordmark ── */}
-			<div className="relative z-10 w-full flex justify-center overflow-hidden" style={{ height: '220px', marginBottom: '-80px' }}>
+			<div className="relative z-10 w-full flex justify-center overflow-hidden" style={{ height: '210px', marginBottom: '-150px', marginTop: '80px' }}>
 				<span
 					className="select-none font-extrabold tracking-tighter text-gray-800 leading-none"
 					style={{
@@ -488,7 +488,7 @@ export default function HomePage() {
 							resolve
 						</p>
 						<p className="text-xs text-gray-600 leading-relaxed">
-							Everything your organization owns, buys, uses, and manages — in one place.
+							Everything your organization owns, buys, uses and manages - in one place.
 						</p>
 					</div>
 					<div>
