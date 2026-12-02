@@ -718,7 +718,8 @@ function ReportContent() {
             titleClass="text-blue-400/80"
           >
             <p className="text-xs text-gray-400 mb-3">
-              Enter your employee ID. We will send a verification code to the email on file.
+              Enter your organisation employee ID (letters, numbers, or both — case does not matter). We will send a
+              verification code to the email on file.
             </p>
             {error && (
               <p className="text-[11px] text-red-400 mb-2 px-2 py-1.5 rounded-lg border border-red-500/30 bg-red-500/10">
@@ -730,11 +731,14 @@ function ReportContent() {
                 <label className={labelClass}>Employee ID *</label>
                 <input
                   type="text"
+                  autoCapitalize="off"
+                  autoCorrect="off"
+                  spellCheck={false}
                   value={employeeId}
                   onChange={(e) => setEmployeeId(e.target.value)}
                   required
                   className={inputClass}
-                  placeholder="e.g. EMP-1042"
+                  placeholder="Your employee ID"
                 />
               </div>
               <button

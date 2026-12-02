@@ -41,10 +41,18 @@ function buildOtpEmailHtml(code, { title, description }) {
  */
 async function sendOtpEmailWithContent(email, code, { subject, title, description, textPrefix }) {
   const allowDevFallback = env.nodeEnv !== 'production';
+  const apiKey = String(env.brevoApiKey || '').trim();
+  const fromEmail = String(env.brevoFromEmail || '').trim();
+  const fromName = String(env.brevoFromName || 'Resolve').trim() || 'Resolve';
 
   const sendViaBrevo = async () => {
-    if (!env.brevoApiKey) {
+    if (!apiKey) {
       const err = new Error('Email service is not configured (BREVO_API_KEY)');
+      err.code = 'BREVO_NOT_CONFIGURED';
+      throw err;
+    }
+    if (!fromEmail) {
+      const err = new Error('Email sender is not configured (BREVO_FROM_EMAIL)');
       err.code = 'BREVO_NOT_CONFIGURED';
       throw err;
     }
@@ -52,16 +60,16 @@ async function sendOtpEmailWithContent(email, code, { subject, title, descriptio
     const response = await fetch('https://api.brevo.com/v3/smtp/email', {
       method: 'POST',
       headers: {
-        'api-key': env.brevoApiKey,
+        'api-key': apiKey,
         'Content-Type': 'application/json',
         Accept: 'application/json',
       },
       body: JSON.stringify({
         sender: {
-          name: env.brevoFromName,
-          email: env.brevoFromEmail,
+          name: fromName,
+          email: fromEmail,
         },
-        to: [{ email }],
+        to: [{ email: String(email).trim().toLowerCase() }],
         subject,
         htmlContent: buildOtpEmailHtml(code, { title, description }),
         textContent: `${textPrefix} ${code}. It expires in 10 minutes.`,
@@ -71,13 +79,25 @@ async function sendOtpEmailWithContent(email, code, { subject, title, descriptio
     if (!response.ok) {
       const body = await response.text();
       console.error('[OTP] Brevo API error:', response.status, body);
-      const err = new Error('Failed to send verification email');
+      let message = 'Failed to send verification email via Brevo';
+      try {
+        const parsed = JSON.parse(body);
+        if (parsed?.message) message = `Brevo: ${parsed.message}`;
+      } catch {
+        /* keep default */
+      }
+      if (response.status === 401) {
+        message =
+          'Brevo API key is invalid or not enabled. Create a new SMTP API key in Brevo and set BREVO_API_KEY.';
+      }
+      const err = new Error(message);
       err.code = 'BREVO_SEND_FAILED';
+      err.status = 502;
       err.details = body;
       throw err;
     }
 
-    console.log(`[OTP] Email sent to ${email}: ${subject}`);
+    console.log(`[OTP] Email sent via Brevo to ${email}: ${subject}`);
     return { delivered: true };
   };
 

@@ -428,7 +428,11 @@ router.post('/report/send-otp', async (req, res) => {
       });
     } catch (sendErr) {
       await Otp.deleteOne({ _id: otpRecord._id });
-      throw sendErr;
+      const status = sendErr.status || (sendErr.code === 'BREVO_NOT_CONFIGURED' ? 503 : 502);
+      return res.status(status).json({
+        message: sendErr.message || 'Failed to send verification email',
+        code: sendErr.code || 'BREVO_SEND_FAILED',
+      });
     }
   } catch (err) {
     res.status(err.status || 500).json({ message: err.message });

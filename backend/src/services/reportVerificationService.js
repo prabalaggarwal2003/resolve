@@ -75,14 +75,21 @@ export function verifyReportVerificationToken(token, { assetId, organizationId }
   return decoded;
 }
 
+function escapeRegex(value) {
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/**
+ * Match any active org employee by ID as a free-form string (case-insensitive).
+ * Does not require EMP-#### or numeric-only formats.
+ */
 export async function findActiveEmployee(organizationId, employeeId) {
   const id = String(employeeId || '').trim();
   if (!id) return null;
   return Contact.findOne({
     organizationId,
     kind: 'employee',
-    source: 'import',
     isActive: true,
-    employeeId: id,
+    employeeId: { $regex: new RegExp(`^${escapeRegex(id)}$`, 'i') },
   }).lean();
 }
