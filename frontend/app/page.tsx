@@ -315,47 +315,53 @@ const plans = [
 		desc: 'Perfect for small institutions getting started.',
 		features: [
 			'Up to 50 assets',
-			'Issue reporting via QR',
-			'5 user roles',
-			'Audit logs',
-			'Vendor & Invoice management',
-			'PDF reports & exports',
-			'Notifications & Maintenance',
+			'Up to 5 users',
+			'Asset tracking, templates & import',
+			'QR codes & public asset pages',
+			'Issue reporting & tracking',
+			'Locations & departments',
+			'Maintenance',
+			'Report Studio',
 		],
-		cta: 'Get started',
-		href: '/signup',
 		highlight: false,
 	},
 	{
 		name: 'Pro',
-		price: '₹499',
+		price: '₹1,499',
 		period: 'per month',
+		// Annual ₹15,099 vs ₹1,499 × 12 = ₹17,988 → save 16%
+		annualPrice: '₹15,099',
+		annualCompare: '₹17,988',
+		savePercent: 16,
 		desc: 'For growing organisations that need more control.',
 		features: [
 			'Everything in Free',
 			'Up to 200 assets',
-			'Advanced analytics & KPIs',
-			'Depreciation tracking',
-			'Priority support',
+			'Up to 10 users',
+			'Business Partners',
+			'KPIs & Metrics',
+			'Depreciation',
+			'Budgets & Procurement',
+			'Insights',
 		],
-		cta: 'Sign up today',
-		href: '/signup',
 		highlight: true,
 	},
 	{
 		name: 'Premium',
-		price: '₹899',
+		price: '₹3,499',
 		period: 'per month',
+		// Annual ₹35,499 vs ₹3,499 × 12 = ₹41,988 → save 15%
+		annualPrice: '₹35,499',
+		annualCompare: '₹41,988',
+		savePercent: 15,
 		desc: 'For large institutions with more needs.',
 		features: [
 			'Everything in Pro',
 			'Up to 1000 assets',
-			'20 user roles',
-			'Custom integrations',
-
+			'Up to 20 users',
+			'Priority support',
+			'Advanced features coming soon',
 		],
-		cta: 'Start your journey',
-		href: '/signup',
 		highlight: false,
 	},
 ];
@@ -383,7 +389,7 @@ export default function HomePage() {
 				</div>
 				<div className="flex items-center gap-3">
 					<Link href="/login" className="text-sm text-gray-400 hover:text-gray-100 transition-colors no-underline font-medium">Sign in</Link>
-					<Link href="/signup" className="text-sm bg-gray-100 text-gray-950 px-4 py-2 rounded-lg font-bold hover:bg-white transition-all no-underline">Get started →</Link>
+					<Link href="/signup" className="text-sm bg-gray-100 text-gray-950 px-4 py-2 rounded-lg font-bold hover:bg-white transition-all no-underline">Sign up</Link>
 				</div>
 			</header>
 
@@ -425,7 +431,7 @@ export default function HomePage() {
 
 					<div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
 						{plans.map(
-							({ name, price, period, desc, features: planFeatures, cta, href, highlight }) => (
+							({ name, price, period, annualPrice, annualCompare, savePercent, desc, features: planFeatures, highlight }) => (
 								<div
 									key={name}
 									className={`relative rounded-2xl border p-7 flex flex-col backdrop-blur-md transition-all
@@ -453,9 +459,21 @@ export default function HomePage() {
 												</span>
 											)}
 										</div>
+										{annualPrice && annualCompare && savePercent ? (
+											<p className="text-sm text-gray-400 mt-2 mb-3">
+												<span className="line-through text-gray-600 mr-1.5">{annualCompare}</span>
+												<span className="font-semibold text-gray-200">{annualPrice}</span>
+												<span className="text-gray-500"> / year</span>
+												<span className="ml-2 inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30">
+													Save {savePercent}%
+												</span>
+											</p>
+										) : (
+											<div className="h-8 mb-3" aria-hidden />
+										)}
 										<p className="text-sm text-gray-500">{desc}</p>
 									</div>
-									<ul className="space-y-2 mb-8 flex-1">
+									<ul className="space-y-2 flex-1">
 										{planFeatures.map(f => (
 											<li key={f} className="flex items-start gap-2 text-sm text-gray-400">
 												<span className="text-green-500 mt-0.5 shrink-0">✓</span>
@@ -463,16 +481,6 @@ export default function HomePage() {
 											</li>
 										))}
 									</ul>
-									<Link
-										href={href}
-										className={`w-full text-center py-3 rounded-xl font-bold text-sm transition-all no-underline
-                  ${highlight
-												? 'bg-gray-100 text-gray-950 hover:bg-white'
-												: 'bg-gray-800 text-gray-200 border border-gray-700 hover:bg-gray-700'
-										}`}
-									>
-										{cta}
-									</Link>
 								</div>
 							)
 						)}

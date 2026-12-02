@@ -96,9 +96,9 @@ export default function LegalPage() {
                       Resolve offers three subscription tiers:
                     </p>
                     <ul className="list-disc list-inside space-y-1 ml-2">
-                      <li><strong className="text-gray-300">Free Plan:</strong> 50 assets, 5 users, limited features (lifetime free)</li>
-                      <li><strong className="text-gray-300">Pro Plan:</strong> 200 assets, 10 users, analytics and reporting (₹499/month or ₹4,999/year)</li>
-                      <li><strong className="text-gray-300">Premium Plan:</strong> 1000 assets, 20 users, advanced analytics (₹899/month or ₹8,999/year)</li>
+                      <li><strong className="text-gray-300">Free Plan:</strong> 50 assets, 5 users, asset tracking, QR codes, issue reporting, locations, maintenance and Report Studio (lifetime free)</li>
+                      <li><strong className="text-gray-300">Pro Plan:</strong> 200 assets, 10 users, plus Business Partners, KPIs, Depreciation, Budgets & Procurement and Insights (₹1,499/month or ₹15,099/year)</li>
+                      <li><strong className="text-gray-300">Premium Plan:</strong> 1000 assets, 20 users, everything in Pro, priority support and advanced features coming soon (₹3,499/month or ₹35,499/year)</li>
                     </ul>
                     <p className="mt-3">
                       Pricing is subject to change with 30 days' notice. Current customers will not be affected by price increases during their active subscription period.

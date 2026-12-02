@@ -11,8 +11,13 @@ interface SubscriptionStatus {
   plan: 'monthly' | 'annual';
   limits: { assets: number; users: number };
   canUpgrade: boolean;
-  subscriptionStartDate?: string;
-  subscriptionEndDate?: string;
+  subscriptionStartDate?: string | null;
+  subscriptionEndDate?: string | null;
+  cancelAtPeriodEnd?: boolean;
+  cancelledAt?: string | null;
+  canCancel?: boolean;
+  canReactivate?: boolean;
+  isExpired?: boolean;
 }
 
 declare global {
@@ -33,38 +38,46 @@ const PLAN_DETAILS = {
     period: 'forever',
     assets: 50,
     users: 5,
-    features: ['Up to 50 assets', 'Up to 5 users/roles', 'Basic asset tracking', 'Issue reporting', 'Locations & departments'],
+    features: [
+      'Up to 50 assets',
+      'Up to 5 users',
+      'Asset tracking, templates & import',
+      'QR codes & public asset pages',
+      'Issue reporting & tracking',
+      'Locations & departments',
+      'Maintenance',
+      'Report Studio',
+    ],
   },
   pro: {
     name: 'Pro',
-    priceMonthly: '₹499',
-    priceAnnual: '₹4,999',
+    priceMonthly: '₹1,499',
+    priceAnnual: '₹15,099',
     assets: 200,
     users: 10,
     features: [
+      'Everything in Free',
       'Up to 200 assets',
-      'Up to 10 users/roles',
+      'Up to 10 users',
+      'Business Partners',
       'KPIs & Metrics',
-      'Depreciation tracking',
-      'Vendor management',
-      'Advanced maintenance',
-      'Premium reports',
+      'Depreciation',
+      'Budgets & Procurement',
+      'Insights',
     ],
   },
   premium: {
     name: 'Premium',
-    priceMonthly: '₹899',
-    priceAnnual: '₹8,999',
+    priceMonthly: '₹3,499',
+    priceAnnual: '₹35,499',
     assets: 1000,
     users: 20,
     features: [
+      'Everything in Pro',
       'Up to 1000 assets',
-      'Up to 20 users/roles',
-      'Full KPIs & Metrics',
-      'Complete depreciation',
-      'Vendor management',
+      'Up to 20 users',
       'Priority support',
-      'Custom integrations',
+      'Advanced features coming soon',
     ],
   },
 };
@@ -93,7 +106,7 @@ const TIER_STYLES: Record<string, { badge: string; accent: string; hover: string
   },
 };
 
-function formatDaysRemaining(endDate?: string): string {
+function formatDaysRemaining(endDate?: string | null): string {
   if (!endDate) return '—';
   const diff = new Date(endDate).getTime() - Date.now();
   const days = Math.ceil(diff / (1000 * 60 * 60 * 24));
@@ -110,6 +123,9 @@ export default function SubscriptionsPage() {
   const [planType, setPlanType] = useState<'monthly' | 'annual'>('monthly');
   const [selectedTier, setSelectedTier] = useState<'pro' | 'premium'>('pro');
   const [upgrading, setUpgrading] = useState<string | null>(null);
+  const [showCancelDialog, setShowCancelDialog] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
+  const [reactivating, setReactivating] = useState(false);
 
   useEffect(() => {
     fetchSubscription();
@@ -141,7 +157,7 @@ export default function SubscriptionsPage() {
       } else {
         setError(data.message || 'Failed to load subscription');
       }
-    } catch (err) {
+    } catch {
       setError('Network error');
     } finally {
       setLoading(false);
@@ -155,9 +171,6 @@ export default function SubscriptionsPage() {
     const tierToUpgrade = tier || selectedTier;
     setUpgrading(tierToUpgrade);
     try {
-      console.log('[UPGRADE] Starting upgrade flow for:', { tier: tierToUpgrade, planType });
-
-      // Step 1: Create order on backend
       const orderRes = await fetch(api('/api/payments/create-order'), {
         method: 'POST',
         headers: {
@@ -167,23 +180,14 @@ export default function SubscriptionsPage() {
         body: JSON.stringify({ tier: tierToUpgrade, planType }),
       });
 
-      console.log('[UPGRADE] Order response status:', orderRes.status);
-
       const orderData = await orderRes.json();
-      console.log('[UPGRADE] Order response data:', orderData);
-
       if (!orderRes.ok) {
-        const errorMsg = orderData.message || `Failed to create order (${orderRes.status})`;
-        throw new Error(errorMsg);
+        throw new Error(orderData.message || `Failed to create order (${orderRes.status})`);
       }
-
       if (!orderData.orderId) {
         throw new Error('No order ID returned from server');
       }
 
-      console.log('[UPGRADE] Order created successfully:', orderData.orderId);
-
-      // Step 2: Open Razorpay checkout
       const options = {
         key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
         order_id: orderData.orderId,
@@ -191,7 +195,6 @@ export default function SubscriptionsPage() {
         description: `${tierToUpgrade.toUpperCase()} Plan - ${planType}`,
         image: 'https://resolve.com/logo.png',
         handler: async (response: any) => {
-          // Step 3: Verify payment on backend
           try {
             const verifyRes = await fetch(api('/api/payments/verify-payment'), {
               method: 'POST',
@@ -236,7 +239,6 @@ export default function SubscriptionsPage() {
       rzp.open();
     } catch (err) {
       const errorMsg = err instanceof Error ? err.message : 'Upgrade failed';
-      console.error('[UPGRADE] Error:', errorMsg);
       setError(errorMsg);
       alert(`Error: ${errorMsg}`);
     } finally {
@@ -244,28 +246,47 @@ export default function SubscriptionsPage() {
     }
   };
 
-  const handleDowngrade = async () => {
-    if (!confirm('Are you sure? You will lose access to pro features.')) return;
-
+  const handleConfirmCancel = async () => {
     const token = localStorage.getItem('token');
     if (!token) return;
 
+    setCancelling(true);
     try {
       const res = await fetch(api('/api/payments/cancel-subscription'), {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` },
       });
-
       const data = await res.json();
-      if (!res.ok) throw new Error(data.message || 'Downgrade failed');
+      if (!res.ok) throw new Error(data.message || 'Cancellation failed');
 
-      alert('Downgraded to free plan');
-      fetchSubscription();
+      setShowCancelDialog(false);
+      await fetchSubscription();
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Downgrade failed');
+      alert(err instanceof Error ? err.message : 'Cancellation failed');
+    } finally {
+      setCancelling(false);
     }
   };
 
+  const handleReactivate = async () => {
+    const token = localStorage.getItem('token');
+    if (!token) return;
+
+    setReactivating(true);
+    try {
+      const res = await fetch(api('/api/payments/reactivate-subscription'), {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'Reactivation failed');
+      await fetchSubscription();
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Reactivation failed');
+    } finally {
+      setReactivating(false);
+    }
+  };
 
   if (loading) {
     return <LoadingSpinner message="Loading subscription..." />;
@@ -279,12 +300,16 @@ export default function SubscriptionsPage() {
     );
   }
 
+  const endDateLabel = subscription?.subscriptionEndDate
+    ? formatOrgDate(subscription.subscriptionEndDate)
+    : 'the end of your billing period';
+
   return (
     <div className="max-w-7xl mx-auto">
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-100">Plans & Pricing</h1>
         <p className="text-gray-400 mt-1 text-sm">
-          Choose the right plan for your organization. Upgrade anytime to unlock KPIs, depreciation, vendors, and reports.
+          Choose the right plan for your organization. Upgrade anytime to unlock Business Partners, KPIs, Depreciation, Budgets, and Insights.
         </p>
       </div>
 
@@ -302,14 +327,30 @@ export default function SubscriptionsPage() {
               <h2 className="text-lg font-bold text-gray-100">{PLAN_DETAILS[subscription.tier].name}</h2>
               <p className="text-[11px] text-gray-500 mt-0.5 capitalize">{subscription.plan} billing</p>
             </div>
-            <span className={`shrink-0 px-2 py-0.5 text-[11px] font-semibold rounded-md border ${
-              subscription.tier === 'free'
-                ? 'text-gray-300 bg-gray-500/15 border-gray-500/30'
-                : 'text-emerald-300 bg-emerald-500/15 border-emerald-500/30'
-            }`}>
-              {subscription.tier === 'free' ? 'Free tier' : 'Active'}
+            <span
+              className={`shrink-0 px-2 py-0.5 text-[11px] font-semibold rounded-md border ${
+                subscription.cancelAtPeriodEnd
+                  ? 'text-amber-300 bg-amber-500/15 border-amber-500/30'
+                  : subscription.tier === 'free'
+                    ? 'text-gray-300 bg-gray-500/15 border-gray-500/30'
+                    : 'text-emerald-300 bg-emerald-500/15 border-emerald-500/30'
+              }`}
+            >
+              {subscription.cancelAtPeriodEnd
+                ? 'Cancels at period end'
+                : subscription.tier === 'free'
+                  ? 'Free tier'
+                  : 'Active'}
             </span>
           </div>
+
+          {subscription.cancelAtPeriodEnd && (
+            <div className="mb-3 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-100/90">
+              Your {PLAN_DETAILS[subscription.tier].name} plan stays active until{' '}
+              <span className="font-semibold">{endDateLabel}</span>. After that you move to Free and will need to
+              subscribe again to get paid features back.
+            </div>
+          )}
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
             <SummaryCard label="Assets limit" value={String(subscription.limits.assets)} accent="text-blue-300" />
@@ -320,8 +361,20 @@ export default function SubscriptionsPage() {
             />
             <SummaryCard
               label="Status"
-              value={subscription.tier === 'free' ? 'Forever' : formatDaysRemaining(subscription.subscriptionEndDate)}
-              accent={subscription.tier === 'free' ? 'text-gray-300' : 'text-emerald-400'}
+              value={
+                subscription.tier === 'free'
+                  ? 'Forever'
+                  : subscription.cancelAtPeriodEnd
+                    ? `Ends ${formatDaysRemaining(subscription.subscriptionEndDate).toLowerCase()}`
+                    : formatDaysRemaining(subscription.subscriptionEndDate)
+              }
+              accent={
+                subscription.tier === 'free'
+                  ? 'text-gray-300'
+                  : subscription.cancelAtPeriodEnd
+                    ? 'text-amber-300'
+                    : 'text-emerald-400'
+              }
             />
           </div>
 
@@ -334,7 +387,9 @@ export default function SubscriptionsPage() {
                 </p>
               </div>
               <div className="px-2 py-1.5 rounded-lg border border-gray-700/40 bg-gray-900/30">
-                <p className="text-[10px] text-gray-500 uppercase tracking-wide">Expires</p>
+                <p className="text-[10px] text-gray-500 uppercase tracking-wide">
+                  {subscription.cancelAtPeriodEnd ? 'Access until' : 'Expires'}
+                </p>
                 <p className="text-xs font-medium text-gray-200 mt-0.5">
                   {subscription.subscriptionEndDate
                     ? formatOrgDate(subscription.subscriptionEndDate)
@@ -346,15 +401,32 @@ export default function SubscriptionsPage() {
 
           {isSuperAdminUser() && subscription.tier !== 'free' && (
             <div className="flex flex-wrap gap-2 mt-3 pt-3 border-t border-gray-700/60">
-              <button
-                onClick={handleDowngrade}
-                className="px-2.5 py-1 text-xs font-medium rounded-lg border border-red-500/40 bg-red-500/10 text-red-300 hover:bg-red-500/20 hover:border-red-400/50 transition-colors"
-              >
-                Downgrade to Free
-              </button>
-              {subscription.tier === 'pro' && (
+              {subscription.canCancel && (
                 <button
-                  onClick={() => { setSelectedTier('premium'); setPlanType(subscription.plan as 'monthly' | 'annual'); }}
+                  type="button"
+                  onClick={() => setShowCancelDialog(true)}
+                  className="px-2.5 py-1 text-xs font-medium rounded-lg border border-red-500/40 bg-red-500/10 text-red-300 hover:bg-red-500/20 hover:border-red-400/50 transition-colors"
+                >
+                  Cancel subscription
+                </button>
+              )}
+              {subscription.canReactivate && (
+                <button
+                  type="button"
+                  onClick={handleReactivate}
+                  disabled={reactivating}
+                  className="px-2.5 py-1 text-xs font-medium rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 hover:border-emerald-400/50 transition-colors disabled:opacity-50"
+                >
+                  {reactivating ? 'Reactivating…' : 'Reactivate subscription'}
+                </button>
+              )}
+              {subscription.tier === 'pro' && !subscription.cancelAtPeriodEnd && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedTier('premium');
+                    setPlanType(subscription.plan as 'monthly' | 'annual');
+                  }}
                   className="px-2.5 py-1 text-xs font-medium rounded-lg border border-violet-500/40 bg-violet-500/10 text-violet-300 hover:bg-violet-500/20 hover:border-violet-400/50 transition-colors"
                 >
                   Upgrade to Premium
@@ -367,6 +439,7 @@ export default function SubscriptionsPage() {
 
       <div className="flex flex-wrap gap-1.5 mb-4">
         <button
+          type="button"
           onClick={() => setPlanType('monthly')}
           className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
             planType === 'monthly'
@@ -377,6 +450,7 @@ export default function SubscriptionsPage() {
           Monthly
         </button>
         <button
+          type="button"
           onClick={() => setPlanType('annual')}
           className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
             planType === 'annual'
@@ -384,7 +458,7 @@ export default function SubscriptionsPage() {
               : 'bg-gray-800/40 text-gray-400 border-gray-700/60 hover:bg-gray-700/60 hover:text-gray-200'
           }`}
         >
-          Annual <span className="text-emerald-400/80">(save 17%)</span>
+          Annual <span className="text-emerald-400/80">(save 16%)</span>
         </button>
       </div>
 
@@ -393,11 +467,12 @@ export default function SubscriptionsPage() {
           const plan = PLAN_DETAILS[tier];
           const style = TIER_STYLES[tier];
           const isCurrent = subscription?.tier === tier;
-          const price = tier === 'free'
-            ? '₹0'
-            : planType === 'monthly'
-              ? (tier === 'pro' ? '₹499' : '₹899')
-              : (tier === 'pro' ? '₹4,999' : '₹8,999');
+          const price =
+            tier === 'free'
+              ? '₹0'
+              : planType === 'monthly'
+                ? PLAN_DETAILS[tier].priceMonthly
+                : PLAN_DETAILS[tier].priceAnnual;
 
           return (
             <div
@@ -446,6 +521,7 @@ export default function SubscriptionsPage() {
 
               {!isCurrent && tier !== 'free' && isSuperAdminUser() && (
                 <button
+                  type="button"
                   onClick={() => handleUpgrade(tier)}
                   disabled={upgrading === tier}
                   className={`w-full px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${style.btn}`}
@@ -456,6 +532,7 @@ export default function SubscriptionsPage() {
 
               {isCurrent && tier !== 'free' && (
                 <button
+                  type="button"
                   disabled
                   className="w-full px-3 py-1.5 text-xs font-medium rounded-lg border border-gray-700/60 bg-gray-800/60 text-gray-500 cursor-default"
                 >
@@ -472,14 +549,67 @@ export default function SubscriptionsPage() {
       </div>
 
       <div className="mt-6 rounded-xl border border-gray-700/40 bg-gray-800/30 p-4">
+        <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-2">Refund policy</p>
+        <p className="text-xs text-gray-500 leading-relaxed">
+          Refunds are processed only when a payment fails, an amount is charged but the subscription is not
+          activated, or an incorrect amount is charged. Successful payments for an active plan are not refunded
+          after cancellation — you keep plan benefits until the paid period ends.
+        </p>
+      </div>
+
+      <div className="mt-4 rounded-xl border border-gray-700/40 bg-gray-800/30 p-4">
         <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-2">Need help choosing?</p>
         <p className="text-xs text-gray-500 mb-3">
-          Start free and explore the basics. Upgrade when you need more assets, users, and advanced features like KPIs, depreciation, and vendor management.
+          Start free with assets, QR reporting, and Report Studio. Upgrade to Pro for Business Partners, KPIs, Depreciation, Budgets, and Insights.
         </p>
         <Link href="/dashboard" className="text-xs text-blue-400 hover:underline">
           Go to dashboard →
         </Link>
       </div>
+
+      {showCancelDialog && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <button
+            type="button"
+            className="absolute inset-0 bg-black/60"
+            aria-label="Close dialog"
+            onClick={() => !cancelling && setShowCancelDialog(false)}
+          />
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="cancel-sub-title"
+            className="relative w-full max-w-md rounded-2xl border border-gray-700/60 bg-gray-900 p-5 shadow-2xl"
+          >
+            <h3 id="cancel-sub-title" className="text-base font-semibold text-gray-100">
+              Cancel subscription?
+            </h3>
+            <p className="mt-2 text-sm text-gray-400 leading-relaxed">
+              You will keep your current plan benefits until{' '}
+              <span className="font-medium text-gray-200">{endDateLabel}</span>. After that, your account moves to
+              the Free plan and you will need to subscribe again to get paid features back.
+            </p>
+            <div className="mt-5 flex flex-wrap justify-end gap-2">
+              <button
+                type="button"
+                disabled={cancelling}
+                onClick={() => setShowCancelDialog(false)}
+                className="px-3 py-1.5 text-xs font-medium rounded-lg border border-gray-700/60 text-gray-300 hover:bg-gray-800 transition-colors disabled:opacity-50"
+              >
+                Keep plan
+              </button>
+              <button
+                type="button"
+                disabled={cancelling}
+                onClick={handleConfirmCancel}
+                className="px-3 py-1.5 text-xs font-medium rounded-lg border border-red-500/40 bg-red-500/15 text-red-300 hover:bg-red-500/25 transition-colors disabled:opacity-50"
+              >
+                {cancelling ? 'Cancelling…' : 'Confirm cancel'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -492,12 +622,3 @@ function SummaryCard({ label, value, accent = 'text-gray-100' }: { label: string
     </div>
   );
 }
-
-
-
-
-
-
-
-
-

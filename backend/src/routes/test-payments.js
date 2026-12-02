@@ -27,10 +27,10 @@ router.post('/simulate-payment', protect, async (req, res) => {
     if (!org) return res.status(404).json({ message: 'Organization not found' });
 
     const PRICES = {
-      pro_monthly: 49900,
-      pro_annual: 499900,
-      premium_monthly: 89900,
-      premium_annual: 899900,
+      pro_monthly: 149900, // ₹1,499
+      pro_annual: 1509900, // ₹15,099
+      premium_monthly: 349900, // ₹3,499
+      premium_annual: 3549900, // ₹35,499
     };
 
     const amount = PRICES[`${tier}_${planType}`];

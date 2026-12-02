@@ -16,17 +16,17 @@ const razorpay = new Razorpay({
 
 // Plans mapping
 const PLANS = {
-  pro_monthly: 'plan_SQ03KXEZw2U4ae',
-  pro_annual: 'plan_SQ05esYjFQuA4r',
-  premium_monthly: 'plan_SR1qwCEd2OJy5I',
-  premium_annual: 'plan_SR1s1eiQLsDUMx',
+  pro_monthly: 'plan_U7BGGtivtroFbX',
+  pro_annual: 'plan_U7BHFxznXEvioa',
+  premium_monthly: 'plan_U7BMuxulmZCtRL',
+  premium_annual: 'plan_U7BONqpuZpUWJv',
 };
 
 const PRICES = {
-  pro_monthly: 49900, // ₹499
-  pro_annual: 499900, // ₹4,999
-  premium_monthly: 89900, // ₹899
-  premium_annual: 899900, // ₹8,999
+  pro_monthly: 149900, // ₹1,499
+  pro_annual: 1509900, // ₹15,099
+  premium_monthly: 349900, // ₹3,499
+  premium_annual: 3549900, // ₹35,499
 };
 
 // Tier limits
@@ -152,6 +152,8 @@ router.post('/verify-payment', protect, async (req, res) => {
       expiry.setFullYear(expiry.getFullYear() + 1);
     }
     org.subscriptionEndDate = expiry;
+    org.cancelAtPeriodEnd = false;
+    org.cancelledAt = undefined;
     await org.save();
 
     // Log audit
@@ -190,7 +192,7 @@ router.get('/subscription-status', protect, async (req, res) => {
 
 /**
  * POST /api/payments/cancel-subscription
- * Cancel current subscription (downgrade to free)
+ * Schedule cancel at period end — paid features stay until subscriptionEndDate.
  */
 router.post('/cancel-subscription', protect, async (req, res) => {
   try {
@@ -201,22 +203,83 @@ router.post('/cancel-subscription', protect, async (req, res) => {
     const org = await Organization.findById(req.user.organizationId);
     if (!org) return res.status(404).json({ message: 'Organization not found' });
 
-    org.subscriptionTier = 'free';
-    org.subscriptionPlan = 'monthly';
-    org.razorpaySubscriptionId = null;
-    org.subscriptionEndDate = new Date();
+    const now = new Date();
+    const isPaid = org.subscriptionTier && org.subscriptionTier !== 'free';
+    const stillActive = Boolean(org.subscriptionEndDate && org.subscriptionEndDate > now);
+
+    if (!isPaid || !stillActive) {
+      return res.status(400).json({ message: 'No active paid subscription to cancel' });
+    }
+
+    if (org.cancelAtPeriodEnd) {
+      return res.status(400).json({ message: 'Subscription is already set to cancel at period end' });
+    }
+
+    org.cancelAtPeriodEnd = true;
+    org.cancelledAt = now;
     await org.save();
 
     await logAudit(req.user._id, 'subscription_cancelled', AUDIT_RESOURCES.ORGANIZATION, org._id, {
       resourceName: org.name,
-      description: `Downgraded to free plan`,
+      description: `Cancellation scheduled at period end (${org.subscriptionEndDate.toISOString()})`,
       severity: 'medium',
       ...getRequestMetadata(req),
     });
 
-    res.json({ message: 'Downgraded to free plan' });
+    res.json({
+      message: 'Subscription will cancel at the end of the current period',
+      ...getOrganizationSubscriptionStatus(org),
+    });
   } catch (err) {
     console.error('Subscription cancellation error:', err);
+    res.status(500).json({ message: err.message });
+  }
+});
+
+/**
+ * POST /api/payments/reactivate-subscription
+ * Undo a scheduled cancel while the paid period is still active.
+ */
+router.post('/reactivate-subscription', protect, async (req, res) => {
+  try {
+    if (!isSuperAdmin(req.user)) {
+      return res.status(403).json({ message: 'Only Super Admin can manage subscriptions' });
+    }
+
+    const org = await Organization.findById(req.user.organizationId);
+    if (!org) return res.status(404).json({ message: 'Organization not found' });
+
+    const now = new Date();
+    const stillActive = Boolean(
+      org.subscriptionTier &&
+        org.subscriptionTier !== 'free' &&
+        org.subscriptionEndDate &&
+        org.subscriptionEndDate > now
+    );
+
+    if (!org.cancelAtPeriodEnd || !stillActive) {
+      return res.status(400).json({
+        message: 'This subscription cannot be reactivated. Subscribe again after the period ends.',
+      });
+    }
+
+    org.cancelAtPeriodEnd = false;
+    org.cancelledAt = undefined;
+    await org.save();
+
+    await logAudit(req.user._id, 'subscription_reactivated', AUDIT_RESOURCES.ORGANIZATION, org._id, {
+      resourceName: org.name,
+      description: 'Scheduled cancellation was cancelled — subscription remains active until period end',
+      severity: 'low',
+      ...getRequestMetadata(req),
+    });
+
+    res.json({
+      message: 'Subscription reactivated',
+      ...getOrganizationSubscriptionStatus(org),
+    });
+  } catch (err) {
+    console.error('Subscription reactivation error:', err);
     res.status(500).json({ message: err.message });
   }
 });

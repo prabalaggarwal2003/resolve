@@ -54,10 +54,10 @@ const NUDGES: UpgradeNudge[] = [
   {
     id: 'vendors-locked',
     type: 'inline',
-    title: 'Vendor Management Locked',
-    description: 'Manage suppliers, invoices, and vendor-linked assets in one place.',
+    title: 'Business Partners Locked',
+    description: 'Manage suppliers, invoices, contracts, and partner-linked assets in one place.',
     feature: 'Available on Pro & Premium',
-    cta: 'Unlock Vendors',
+    cta: 'Unlock Partners',
     icon: '🏢',
   },
 

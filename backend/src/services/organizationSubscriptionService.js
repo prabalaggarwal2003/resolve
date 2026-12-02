@@ -17,6 +17,10 @@ export function getOrganizationSubscriptionStatus(org) {
       subscriptionStartDate: null,
       subscriptionEndDate: null,
       razorpaySubscriptionId: null,
+      cancelAtPeriodEnd: false,
+      cancelledAt: null,
+      canCancel: false,
+      canReactivate: false,
     };
   }
 
@@ -29,8 +33,13 @@ export function getOrganizationSubscriptionStatus(org) {
     daysRemaining = Math.ceil(diff / (1000 * 60 * 60 * 24));
   }
 
-  const tier = isExpired ? 'free' : (org.subscriptionTier || 'free');
+  // Paid benefits continue until the end date even after cancel is scheduled.
+  const storedTier = org.subscriptionTier || 'free';
+  const tier = isExpired ? 'free' : storedTier;
   const limits = TIER_LIMITS[tier] || TIER_LIMITS.free;
+  const cancelAtPeriodEnd = Boolean(org.cancelAtPeriodEnd) && !isExpired && tier !== 'free';
+  const canCancel = !isExpired && storedTier !== 'free' && !cancelAtPeriodEnd;
+  const canReactivate = cancelAtPeriodEnd;
 
   return {
     tier,
@@ -42,5 +51,9 @@ export function getOrganizationSubscriptionStatus(org) {
     daysRemaining,
     limits,
     canUpgrade: tier !== 'premium',
+    cancelAtPeriodEnd,
+    cancelledAt: cancelAtPeriodEnd ? org.cancelledAt || null : null,
+    canCancel,
+    canReactivate,
   };
 }

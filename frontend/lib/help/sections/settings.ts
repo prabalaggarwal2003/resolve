@@ -3,11 +3,10 @@ import type { HelpSection } from '../types';
 export const usersSettings: HelpSection = {
   id: 'users-settings',
   title: 'Users, settings & account',
-  description: 'Your profile and security, notifications, users and roles, organisation settings, plans and audit logs.',
+  description: 'Your profile and security, users and roles, organisation settings, plans and audit logs.',
   icon: '⚙️',
   routes: [
     '/dashboard/profile',
-    '/dashboard/notifications',
     '/dashboard/roles',
     '/dashboard/organization',
     '/dashboard/subscriptions',
@@ -99,24 +98,6 @@ export const usersSettings: HelpSection = {
         },
       ],
       links: [{ label: 'Open Profile', href: '/dashboard/profile', public: true }],
-    },
-    {
-      id: 'notifications',
-      title: 'Notifications',
-      summary: 'Updates about issues assigned to you, maintenance and warranties.',
-      keywords: ['notifications', 'alerts', 'mark as read', 'unread'],
-      blocks: [
-        {
-          type: 'list',
-          items: [
-            'You get notifications such as a new issue assigned to you, an asset going under maintenance, overdue maintenance and warranties expiring or expired.',
-            'Notifications are grouped into Today, Yesterday, This Week and Older.',
-            'Click View Details to open the related page.',
-            'Click Mark read on one notification, or Mark all as read.',
-          ],
-        },
-      ],
-      links: [{ label: 'Open Notifications', href: '/dashboard/notifications', public: true }],
     },
     {
       id: 'roles-and-permissions',
@@ -235,9 +216,9 @@ export const usersSettings: HelpSection = {
           type: 'list',
           title: 'Plans',
           items: [
-            'Free — up to 50 assets and 5 users, with asset tracking, issue reporting, locations and departments.',
-            'Pro — up to 200 assets and 10 users, and adds KPIs & Metrics, Depreciation, Business Partners, Budgets and Insights.',
-            'Premium — up to 1000 assets and 20 users, with everything in Pro.',
+            'Free — up to 50 assets and 5 users, with asset tracking, QR codes, issue reporting, locations, maintenance and Report Studio.',
+            'Pro — up to 200 assets and 10 users, and adds Business Partners, KPIs & Metrics, Depreciation, Budgets & Procurement and Insights.',
+            'Premium — up to 1000 assets and 20 users, with everything in Pro, priority support, and advanced features coming soon.',
           ],
         },
         {
@@ -251,8 +232,18 @@ export const usersSettings: HelpSection = {
           ],
         },
         {
+          type: 'list',
+          title: 'Cancelling',
+          items: [
+            'Only the organisation’s super admin can cancel.',
+            'You keep your paid plan until the current period ends, then move to Free.',
+            'After that you need to subscribe again for paid features.',
+            'You can reactivate before the period ends if you change your mind.',
+          ],
+        },
+        {
           type: 'note',
-          text: 'Only the organisation’s super admin can upgrade or change the plan. If your plan expires, Free plan limits apply.',
+          text: 'Refunds are only for failed payments, charges without activation, or incorrect amounts.',
         },
       ],
       links: [{ label: 'Go to Subscriptions', href: '/dashboard/subscriptions', tab: 'subscriptions' }],

@@ -12,7 +12,7 @@ const MODULE_STRIP = [
   { name: 'Assets', soon: false },
   { name: 'Partners', soon: false },
   { name: 'Procurement', soon: false },
-  { name: 'Maintenance', soon: false },
+  { name: 'Reports', soon: false },
   { name: 'Issues', soon: false },
 ] as const;
 
@@ -87,7 +87,7 @@ const ROLES = [
   { title: 'Manager', desc: 'Assets, partners, issues and team activity.' },
   { title: 'Technician', desc: 'Assigned work, maintenance and open issues.' },
   { title: 'Reporter', desc: 'Scan → see what’s allowed → raise an issue.' },
-  { title: 'Auditor', desc: 'Scan → verify → record the result.' },
+  { title: 'Department Head', desc: 'See everything in your department.' },
 ];
 
 const SECURITY = [
@@ -513,7 +513,7 @@ export default function LandingBody() {
           <Reveal className="order-1 lg:order-2" delay={80}>
             <SectionLabel>Bring your data</SectionLabel>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-gray-100 tracking-tight mt-2 mb-4">
-              Already in Excel? Keep going.
+              Already in Excel? <br/> Keep going.
             </h2>
             <p className="text-gray-500 leading-relaxed max-w-md">
               Upload your inventory, map columns to resolve, validate, preview, then import.

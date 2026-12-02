@@ -24,7 +24,9 @@ export async function buildAuthUserPayload(user) {
   let subscription = getOrganizationSubscriptionStatus(null);
   if (lean.organizationId) {
     const org = await Organization.findById(lean.organizationId)
-      .select('subscriptionTier subscriptionPlan subscriptionEndDate subscriptionStartDate razorpaySubscriptionId')
+      .select(
+        'subscriptionTier subscriptionPlan subscriptionEndDate subscriptionStartDate razorpaySubscriptionId cancelAtPeriodEnd cancelledAt'
+      )
       .lean();
     subscription = getOrganizationSubscriptionStatus(org);
   }

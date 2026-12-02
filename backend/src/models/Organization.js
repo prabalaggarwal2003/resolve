@@ -99,6 +99,12 @@ const organizationSchema = new mongoose.Schema(
     razorpaySubscriptionId: String,
     subscriptionStartDate: Date,
     subscriptionEndDate: Date,
+    /** When true, paid features stay until subscriptionEndDate, then Free applies. */
+    cancelAtPeriodEnd: {
+      type: Boolean,
+      default: false,
+    },
+    cancelledAt: Date,
     trialEndsAt: Date,
   },
   { timestamps: true }

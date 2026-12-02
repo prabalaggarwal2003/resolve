@@ -176,8 +176,8 @@ export default function TestPaymentsPage() {
               onChange={(e) => setSelectedTier(e.target.value as 'pro' | 'premium')}
               className="px-3 py-2 bg-gray-900 border border-gray-700 text-gray-100 rounded-lg"
             >
-              <option value="pro">Pro (₹499/mo or ₹4,999/yr)</option>
-              <option value="premium">Premium (₹899/mo or ₹8,999/yr)</option>
+              <option value="pro">Pro (₹1,499/mo or ₹15,099/yr)</option>
+              <option value="premium">Premium (₹3,499/mo or ₹35,499/yr)</option>
             </select>
           </div>
           <div>
