@@ -118,7 +118,7 @@ export const issueManagement: HelpSection = {
             'Filter by type, priority, severity, department, team, handler and escalation.',
             'Tick New reports to see tickets with reports nobody has looked at yet.',
             'Click a status at the top to see only tickets in that status.',
-            'The SLA column shows how much time is left to resolve the ticket, or “Breached” if it is late.',
+            'The SLA column shows how much time is left to resolve the ticket, or “Breached” if it is late. See “How SLA deadlines are set”.',
           ],
         },
         {
@@ -264,6 +264,68 @@ export const issueManagement: HelpSection = {
       links: [{ label: 'Go to Issues', href: '/dashboard/issues', tab: 'issues' }],
     },
     {
+      id: 'sla-deadlines',
+      title: 'How SLA deadlines are set',
+      summary: 'What SLA means, and how resolve sets the due time when someone reports a problem.',
+      keywords: [
+        'sla',
+        'deadline',
+        'due date',
+        'resolution due',
+        'response due',
+        'breached',
+        'priority hours',
+        'service level',
+      ],
+      blocks: [
+        {
+          type: 'text',
+          text: 'SLA (Service Level Agreement) is the time resolve gives your team to handle a ticket. When someone reports a problem, resolve sets these deadlines automatically — you do not need to enter them.',
+        },
+        {
+          type: 'steps',
+          title: 'What happens after a report is submitted',
+          steps: [
+            'A ticket is created with a priority (from the report form, or your organisation’s default priority — usually Medium).',
+            'Resolve looks up how many hours that priority allows.',
+            'It sets a resolution due time that many hours from now. That is what the Issues list shows in the SLA column.',
+            'It also sets a response due time — the same window, but never longer than 4 hours.',
+          ],
+        },
+        {
+          type: 'list',
+          title: 'Default time to resolve by priority',
+          items: [
+            'Critical — 4 hours',
+            'High — 8 hours',
+            'Medium — 24 hours',
+            'Low — 72 hours',
+          ],
+        },
+        {
+          type: 'list',
+          title: 'When a different deadline is used',
+          items: [
+            'If an auto-assignment rule matches the new ticket and includes its own Resolution SLA hours, that number is used instead of the priority default.',
+            'Staff can still change the due date on the ticket later, if their role allows it.',
+          ],
+        },
+        {
+          type: 'note',
+          text: 'The Issues list shows time left under SLA, or “Breached” if the resolution due time has passed. Escalation rules can fire when SLA reaches a percentage, when it is breached, or when a ticket stays open too long — see “Automation and escalation rules”.',
+        },
+        {
+          type: 'tip',
+          text: 'Your organisation’s default priority (under Configuration → Settings) decides the SLA for public reports that do not pick a priority. Changing a ticket’s priority later does not automatically recalculate the SLA already saved on that ticket.',
+        },
+      ],
+      links: [
+        { label: 'Go to Issues', href: '/dashboard/issues', tab: 'issues' },
+        { label: 'Automation & Escalations', href: '/dashboard/issues/automation', ticketAction: 'manage_config' },
+        { label: 'Configuration', href: '/dashboard/issues/settings', tab: 'issues' },
+      ],
+    },
+    {
       id: 'automation',
       title: 'Automation and escalation rules',
       summary: 'Assign new tickets automatically, and escalate tickets that are running late.',
@@ -271,7 +333,7 @@ export const issueManagement: HelpSection = {
       blocks: [
         {
           type: 'text',
-          text: 'Every ticket gets a deadline (SLA) based on its priority. By default: Critical 4 hours, High 8 hours, Medium 24 hours, Low 72 hours.',
+          text: 'Every new ticket gets an SLA deadline when it is created. See “How SLA deadlines are set” for the defaults by priority. Use the rules below to assign tickets and escalate ones that are running late.',
         },
         {
           type: 'steps',
@@ -280,7 +342,7 @@ export const issueManagement: HelpSection = {
             'On the Issues page, click Automation & Escalations.',
             'Open Auto-assignment and click + Add rule.',
             'Give it a name. Under “When ticket matches”, pick the asset category, issue type, priority, location or department. Leave a group empty to match anything.',
-            'Under “Then assign”, pick the user, and optionally a team, department and a different SLA.',
+            'Under “Then assign”, pick the user, and optionally a team, department and a different Resolution SLA (hours). That custom SLA replaces the priority default for matching tickets.',
             'Click Save rule. Rules with a lower sort order are checked first.',
           ],
         },
@@ -318,6 +380,10 @@ export const issueManagement: HelpSection = {
             'Settings — set the ticket ID prefix, default priority, default issue type, and whether tickets need verification before closing.',
             'Click Save changes.',
           ],
+        },
+        {
+          type: 'note',
+          text: 'The default priority in Settings is used when a report does not choose one. That priority drives the automatic SLA deadline — see “How SLA deadlines are set”.',
         },
         {
           type: 'tip',
