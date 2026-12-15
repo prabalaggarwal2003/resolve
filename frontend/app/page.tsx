@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import LandingBody from '@/components/landing/LandingBody';
+import { INDUSTRY_LIST } from '@/lib/industries';
 
 // ════════════════════════════════════════════════════════════════════════════════════
 // COMMENTED OUT: Plus Sign Pattern with Sweeping Highlight Animation
@@ -490,7 +491,7 @@ export default function HomePage() {
 
 			{/* ── Footer ── */}
 			<footer className="relative z-10 w-full border-t border-gray-800/60 bg-gray-900/40 backdrop-blur-sm py-12 px-6">
-			<div className="max-w-5xl mx-auto grid grid-cols-2 sm:grid-cols-5 gap-8 mb-10">
+			<div className="max-w-5xl mx-auto grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-8 mb-10">
 				<div className="col-span-2 sm:col-span-1">
 						<p className="text-gray-100 font-extrabold text-lg tracking-tight mb-2">
 							resolve
@@ -514,10 +515,10 @@ export default function HomePage() {
 							</li>
 							<li>
 								<a
-									href="#how-it-works"
+									href="#industries"
 									className="hover:text-gray-300 transition-colors no-underline"
 								>
-									How it works
+									Industries
 								</a>
 							</li>
 							<li>
@@ -534,6 +535,31 @@ export default function HomePage() {
 									className="hover:text-gray-300 transition-colors no-underline"
 								>
 									Get started
+								</Link>
+							</li>
+						</ul>
+					</div>
+					<div>
+						<p className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-3">
+							Industries
+						</p>
+						<ul className="space-y-2 text-sm text-gray-500">
+							{INDUSTRY_LIST.map((ind) => (
+								<li key={ind.slug}>
+									<Link
+										href={`/industries/${ind.slug}`}
+										className="hover:text-gray-300 transition-colors no-underline"
+									>
+										{ind.name}
+									</Link>
+								</li>
+							))}
+							<li>
+								<Link
+									href="/industries"
+									className="hover:text-gray-300 transition-colors no-underline"
+								>
+									All industries
 								</Link>
 							</li>
 						</ul>

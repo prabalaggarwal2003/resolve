@@ -24,7 +24,7 @@ const FIELDS = [
   { label: 'Assigned to', value: 'Rahul Sharma', link: null },
   { label: 'Partner', value: 'Dell Technologies', link: 'Partners' },
   { label: 'Warranty', value: 'Active · expires Mar 2027', link: 'Partners' },
-  { label: 'Last service', value: '12 days ago', link: 'Maintenance' },
+  { label: 'Procurement', value: 'PO-01234', link: 'Procurement' },
   { label: 'Open issues', value: 'None', link: 'Issues' },
 ] as const;
 
@@ -109,7 +109,7 @@ export default function ConnectedScanDemo() {
             How it works in practice
           </p>
           <p className="text-sm text-gray-400 mt-1">
-            Scan an asset QR — resolve surfaces the connected record.
+            Scan an asset QR - resolve surfaces the connected record.
           </p>
         </div>
         <div className="flex flex-wrap gap-1.5">
