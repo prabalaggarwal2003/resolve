@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { FEATURED_INDUSTRIES } from '@/lib/industries';
 import ConnectedScanDemo from './ConnectedScanDemo';
 import ConnectedSystemGraph from './ConnectedSystemGraph';
 import OrgConfigViz from './OrgConfigViz';
@@ -40,7 +41,6 @@ const MODULES = [
       'Contracts & invoices',
       'Procurement history',
       'Linked assets',
-      'Documents',
       'Partner relationships',
     ],
     soon: false,
@@ -48,12 +48,12 @@ const MODULES = [
   {
     key: 'issues',
     title: 'Issue Management',
-    blurb: 'From the first report to the final fix — capture, assign and close the loop.',
+    blurb: 'From the first report to the final fix - capture, assign and close the loop.',
     points: [
       'QR-based reporting',
       'Assignment & workflow',
       'Priorities & SLAs',
-      'Comments & files',
+      'Comments & Notes',
       'Resolution history',
     ],
     soon: false,
@@ -67,7 +67,7 @@ const MODULES = [
       'Cross-module views',
       'Charts & dashboards',
       'PDF, Excel, CSV',
-      'Scheduled delivery',
+      'Saved reports and Drafts',
     ],
     soon: false,
   },
@@ -165,7 +165,7 @@ function QrPanel() {
               {captions[phase]}
             </p>
             <p className="text-xs text-gray-500 mt-2 leading-relaxed">
-              Permission-aware info — then act without hunting for forms.
+              Permission-aware info - then act without hunting for forms.
             </p>
           </div>
         </div>
@@ -282,7 +282,7 @@ export default function LandingBody() {
               What resolve brings together
             </h2>
             <p className="text-gray-500 mt-3 max-w-xl mx-auto">
-              Separate tools become connected modules — so work doesn’t restart every time you switch context.
+              Separate tools become connected modules - so work doesn’t restart every time you switch context.
             </p>
           </Reveal>
 
@@ -365,12 +365,12 @@ export default function LandingBody() {
               Scan. Know. Act.
             </h2>
             <p className="text-gray-500 text-base leading-relaxed mb-4 max-w-md">
-              Put a code on every asset. Anyone who scans sees only what they’re allowed to —
-              details, history, and a direct path to report a problem.
+              Put a code on every asset. Anyone who scans sees only what they’re allowed to -
+              details, history and a direct path to report a problem.
             </p>
             <p className="text-sm text-gray-600 leading-relaxed max-w-md">
-              That same scan is the start of assignment, notification, and resolution — without
-              redesigning how people find the asset.
+              The same scan tells you everything you want to know about the asset while also being
+              able to report any issues you encounter.
             </p>
           </Reveal>
           <Reveal delay={100}>
@@ -384,8 +384,11 @@ export default function LandingBody() {
         </div>
       </section>
 
-      {/* 5. Built for your org */}
-      <section className="relative z-10 w-full py-16 px-6 bg-gray-900/40 border-y border-gray-800/60 overflow-hidden">
+      {/* 5. Built for your org + industries (one continuous band) */}
+      <section
+        id="industries"
+        className="relative z-10 w-full pt-16 pb-20 px-6 bg-gray-900/40 border-y border-gray-800/60 overflow-hidden scroll-mt-20"
+      >
         {/* Subtle ambient motion */}
         <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
           <div
@@ -414,7 +417,7 @@ export default function LandingBody() {
               Built around how your organization works
             </h2>
             <p className="text-gray-500 max-w-xl mx-auto">
-              One platform. Different organizations. Wire the pieces you need — data, process and access — around how you already operate.
+              One platform. Different organizations. Wire the pieces you need - data, process and access - around how you already operate.
             </p>
           </Reveal>
 
@@ -422,15 +425,53 @@ export default function LandingBody() {
             <OrgConfigViz />
           </Reveal>
 
-          <Reveal delay={140}>
-            <p className="text-center text-md text-gray-500 mt-10">
-              Your platform. Your rules.
+          
+
+          {/* <Reveal className="text-center mt-14 mb-8" delay={40}>
+            <h3 className="text-2xl sm:text-3xl font-extrabold text-gray-100 tracking-tight">
+              Built for your kind of organization
+            </h3>
+            <p className="text-gray-500 mt-2 max-w-xl mx-auto text-sm sm:text-base">
+              Same tools — assets, QR reporting, issues and reports — explained for the work you do.
             </p>
-            <p className="text-center text-lg text-gray-500 mt-2 -mb-4">
-              EVERYTHING is CUSTOMIZABLE.
+          </Reveal> */}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-8">
+            {FEATURED_INDUSTRIES.map((ind, i) => (
+              <Reveal key={ind.slug} delay={i * 40}>
+                <Link
+                  href={`/industries/${ind.slug}`}
+                  className="group block h-full rounded-2xl border border-gray-700/40 bg-gray-950/30 p-5 no-underline hover:border-gray-500/50 hover:bg-gray-950/50 transition-colors"
+                >
+                  <h4 className="text-base font-bold text-gray-100 mb-1.5 group-hover:text-white">
+                    {ind.name}
+                  </h4>
+                  <p className="text-sm text-gray-500 leading-relaxed">{ind.teaser}</p>
+                </Link>
+              </Reveal>
+            ))}
+          </div>
+
+          <Reveal delay={160}>
+            <p className="text-center mt-6">
+              <Link
+                href="/industries"
+                className="text-sm font-semibold text-gray-500 hover:text-gray-300 transition-colors no-underline"
+              >
+                View all industries
+              </Link>
             </p>
           </Reveal>
         </div>
+
+        <Reveal delay={140}>
+            <p className="text-center text-md text-gray-500 mt-14">
+              Your platform. Your rules.
+            </p>
+            <p className="text-center text-lg text-gray-500 mt-2">
+              EVERYTHING is CUSTOMIZABLE.
+            </p>
+          </Reveal>
       </section>
 
       {/* 6. Connected system */}
@@ -459,7 +500,8 @@ export default function LandingBody() {
               Everyone sees what they need
             </h2>
             <p className="text-gray-500 mt-3 max-w-md mx-auto">
-              Permissions decide the view — from full org control to a single scan-and-report flow.
+            Flexible access for every role - from managing the entire 
+            organisation to simply scanning and reporting an issue.
             </p>
           </Reveal>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
@@ -484,11 +526,11 @@ export default function LandingBody() {
               Ask your data any question
             </h2>
             <p className="text-gray-500 leading-relaxed mb-6 max-w-md">
-              Skip the fixed template. Choose the module, shape the fields, filter hard, then export
-              or schedule — in the format your team already uses.
+              Skip the fixed template. Choose the module, shape the fields, filter hard, then save or
+              export - in the format your team already uses.
             </p>
             <div className="flex flex-wrap gap-2">
-              {['PDF', 'Excel', 'CSV', 'DOCX', 'Scheduled'].map((f) => (
+              {['PDF', 'Excel', 'CSV', 'DOCX', 'Draft'].map((f) => (
                 <span
                   key={f}
                   className="text-xs font-semibold tracking-wide text-gray-300 px-3 py-1.5 rounded-lg border border-gray-700/60 bg-gray-900/60"
@@ -516,8 +558,11 @@ export default function LandingBody() {
               Already in Excel? <br/> Keep going.
             </h2>
             <p className="text-gray-500 leading-relaxed max-w-md">
-              Upload your inventory, map columns to resolve, validate, preview, then import.
-              No need to retype what you’ve already built.
+              Upload your inventory, map columns to resolve,
+              <br />
+              validate, preview, then import. No need to retype 
+              <br />
+              what you’ve already built.
             </p>
           </Reveal>
         </div>
@@ -556,6 +601,7 @@ export default function LandingBody() {
             </h2>
             <p className="text-gray-500 text-base sm:text-lg mb-8 max-w-xl mx-auto leading-relaxed">
               Start organizing assets, partners and day-to-day work with resolve.
+              <br />
               No complicated setup.
             </p>
             <Link
