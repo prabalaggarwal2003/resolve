@@ -32,7 +32,7 @@ export const INDUSTRIES: Record<IndustrySlug, IndustryPage> = {
   'asset-management-for-schools-and-colleges': {
     slug: 'asset-management-for-schools-and-colleges',
     name: 'Education',
-    teaser: 'Classrooms, labs and campus equipment — tracked and reportable.',
+    teaser: 'Keep projectors, lab kits and shared campus gear accounted for across every building.',
     title: 'Asset management for schools and colleges',
     description:
       'Track projectors, lab gear and campus assets with QR codes. Let staff report problems without chasing forms. Built for schools, colleges and universities.',
@@ -67,7 +67,7 @@ export const INDUSTRIES: Record<IndustrySlug, IndustryPage> = {
   'asset-management-for-hospitals-and-clinics': {
     slug: 'asset-management-for-hospitals-and-clinics',
     name: 'Healthcare',
-    teaser: 'Beds, monitors and ward equipment — findable and reportable.',
+    teaser: 'Know which ward has what equipment and log breakdowns the moment they happen.',
     title: 'Asset management for hospitals and clinics',
     description:
       'Track medical and facility assets by location, report problems with QR codes, and keep maintenance and tickets in one place for clinics and hospitals.',
@@ -102,7 +102,7 @@ export const INDUSTRIES: Record<IndustrySlug, IndustryPage> = {
   'asset-management-for-construction': {
     slug: 'asset-management-for-construction',
     name: 'Construction',
-    teaser: 'Tools, vehicles and site gear — tracked across locations.',
+    teaser: 'Stop losing sight of tools, generators and vehicles as they move between sites.',
     title: 'Asset management for construction companies',
     description:
       'Track tools, vehicles and site equipment across locations. Report damage or faults with QR codes and keep issues and maintenance in one system.',
@@ -137,7 +137,7 @@ export const INDUSTRIES: Record<IndustrySlug, IndustryPage> = {
   'asset-management-for-manufacturing': {
     slug: 'asset-management-for-manufacturing',
     name: 'Manufacturing',
-    teaser: 'Plant machines and tools — inventory, issues and upkeep together.',
+    teaser: 'From floor faults to maintenance history - keep plant machines visible and running.',
     title: 'Asset management for manufacturing plants',
     description:
       'Track plant equipment and tools, report faults with QR codes, and manage issues and maintenance in one system built for factories and workshops.',
@@ -172,7 +172,7 @@ export const INDUSTRIES: Record<IndustrySlug, IndustryPage> = {
   'asset-management-for-it-teams': {
     slug: 'asset-management-for-it-teams',
     name: 'IT',
-    teaser: 'Laptops, network gear and peripherals — assigned and reportable.',
+    teaser: 'Track who has every laptop and router, with QR issue reporting built right in.',
     title: 'Asset management for IT teams',
     description:
       'Track laptops, network equipment and peripherals with QR codes. Let users report problems quickly and keep assignments, issues and maintenance in one place.',
@@ -207,7 +207,7 @@ export const INDUSTRIES: Record<IndustrySlug, IndustryPage> = {
   'asset-management-for-retail-stores': {
     slug: 'asset-management-for-retail-stores',
     name: 'Retail',
-    teaser: 'Store fixtures, POS and back-of-house gear — tracked by location.',
+    teaser: 'Spot broken POS terminals and store fixtures early across all your outlets.',
     title: 'Asset management for retail stores',
     description:
       'Track store fixtures, POS systems and equipment across locations. Report faults with QR codes and keep issues and maintenance in one system for retail teams.',
@@ -242,7 +242,7 @@ export const INDUSTRIES: Record<IndustrySlug, IndustryPage> = {
   'asset-management-for-offices': {
     slug: 'asset-management-for-offices',
     name: 'Offices',
-    teaser: 'Desks, meeting-room AV and office equipment — owned and reportable.',
+    teaser: 'Printers, meeting-room screens and workplace gear - organized floor by floor.',
     title: 'Asset management for offices',
     description:
       'Track office furniture, meeting-room AV and equipment with QR codes. Let staff report problems quickly and keep inventory, issues and maintenance in one place.',
@@ -277,7 +277,7 @@ export const INDUSTRIES: Record<IndustrySlug, IndustryPage> = {
   'asset-management-for-coworking-spaces': {
     slug: 'asset-management-for-coworking-spaces',
     name: 'Coworking',
-    teaser: 'Shared desks, rooms and amenities — tracked across spaces.',
+    teaser: 'Stay ahead of member-facing issues across hot desks, phone booths and shared rooms.',
     title: 'Asset management for coworking spaces',
     description:
       'Track shared desks, meeting rooms and amenity equipment across coworking locations. Report faults with QR codes and keep issues and maintenance in one system.',

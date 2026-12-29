@@ -1,14 +1,12 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { INDUSTRY_LIST } from '@/lib/industries';
+import LandingFooter from './LandingFooter';
 
 /**
  * Shared chrome for public marketing pages (industry SEO pages).
  * Header stays minimal: brand + auth only.
  */
 export default function MarketingShell({ children }: { children: ReactNode }) {
-  const year = new Date().getFullYear();
-
   return (
     <main
       className="min-h-screen bg-gray-950 flex flex-col relative overflow-hidden"
@@ -40,74 +38,7 @@ export default function MarketingShell({ children }: { children: ReactNode }) {
 
       <div className="relative z-10 flex-1">{children}</div>
 
-      <footer className="relative z-10 w-full border-t border-gray-800/60 bg-gray-900/40 backdrop-blur-sm py-12 px-6 mt-8">
-        <div className="max-w-5xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-8 mb-10">
-          <div className="col-span-2 sm:col-span-1">
-            <p className="text-gray-100 font-extrabold text-lg tracking-tight mb-2">resolve</p>
-            <p className="text-xs text-gray-600 leading-relaxed">
-              Everything your organization owns, buys, uses and manages — in one place.
-            </p>
-          </div>
-          <div>
-            <p className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-3">Product</p>
-            <ul className="space-y-2 text-sm text-gray-500">
-              <li>
-                <Link href="/#modules" className="hover:text-gray-300 transition-colors no-underline">
-                  Modules
-                </Link>
-              </li>
-              <li>
-                <Link href="/#pricing" className="hover:text-gray-300 transition-colors no-underline">
-                  Pricing
-                </Link>
-              </li>
-              <li>
-                <Link href="/signup" className="hover:text-gray-300 transition-colors no-underline">
-                  Get started
-                </Link>
-              </li>
-            </ul>
-          </div>
-          <div>
-            <p className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-3">Industries</p>
-            <ul className="space-y-2 text-sm text-gray-500">
-              {INDUSTRY_LIST.map((ind) => (
-                <li key={ind.slug}>
-                  <Link
-                    href={`/industries/${ind.slug}`}
-                    className="hover:text-gray-300 transition-colors no-underline"
-                  >
-                    {ind.name}
-                  </Link>
-                </li>
-              ))}
-              <li>
-                <Link href="/industries" className="hover:text-gray-300 transition-colors no-underline">
-                  All industries
-                </Link>
-              </li>
-            </ul>
-          </div>
-          <div>
-            <p className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-3">Legal</p>
-            <ul className="space-y-2 text-sm text-gray-500">
-              <li>
-                <Link href="/legal" className="hover:text-gray-300 transition-colors no-underline">
-                  Terms of Service
-                </Link>
-              </li>
-              <li>
-                <Link href="/legal#privacy" className="hover:text-gray-300 transition-colors no-underline">
-                  Privacy Policy
-                </Link>
-              </li>
-            </ul>
-          </div>
-        </div>
-        <div className="border-t border-gray-800/60 pt-6 text-center">
-          <p className="text-xs text-gray-700">© {year} resolve</p>
-        </div>
-      </footer>
+      <LandingFooter />
     </main>
   );
 }
