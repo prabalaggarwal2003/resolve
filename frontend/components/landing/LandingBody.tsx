@@ -98,6 +98,29 @@ const SECURITY = [
   'Configurable QR visibility',
 ];
 
+const WHY_CHOOSE = [
+  {
+    title: 'Sign up and start',
+    text: 'No demo call. No sales trial. Create an account and use resolve the same day.',
+  },
+  {
+    title: 'Free plan, for life',
+    text: 'The Free plan stays free. Start with the basics and upgrade only if you need more.',
+  },
+  {
+    title: 'No card to begin',
+    text: 'No payment details required to get going. You only pay if you choose a paid plan.',
+  },
+  {
+    title: 'Fits your organization',
+    text: 'Customize fields, workflows and access so resolve matches how your organisation already works.',
+  },
+  {
+    title: 'Simple for everyone',
+    text: 'Built so admins, managers and everyday users can work without complex training.',
+  },
+];
+
 function QrPanel() {
   const [pulse, setPulse] = useState(0);
   useEffect(() => {
@@ -592,26 +615,57 @@ export default function LandingBody() {
         </div>
       </section>
 
-      {/* 11. Final CTA */}
-      <section className="relative z-10 w-full py-24 px-6 bg-gray-900/40 border-t border-gray-800/60">
-        <Reveal>
-          <div className="max-w-3xl mx-auto text-center">
-            <h2 className="text-3xl sm:text-5xl font-extrabold text-gray-100 tracking-tight mb-4">
-            Bring your entire organization into one place
+      {/* 11. Why resolve + start */}
+      <section id="why-resolve" className="relative z-10 w-full py-20 sm:py-24 px-6 bg-gray-900/40 border-y border-gray-800/60 scroll-mt-20">
+        <div className="max-w-5xl mx-auto">
+          <Reveal className="text-center mb-10 sm:mb-12">
+            <SectionLabel>Why resolve</SectionLabel>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-gray-100 tracking-tight mt-2">
+              Why organizations start here
             </h2>
-            <p className="text-gray-500 text-base sm:text-lg mb-8 max-w-xl mx-auto leading-relaxed">
-              Start organizing assets, partners and day-to-day work with resolve.
-              <br />
-              No complicated setup.
+            <p className="text-gray-500 mt-3 max-w-xl mx-auto text-sm sm:text-base leading-relaxed">
+              Sign up and use resolve today - Free plan, no card, no demo required.
             </p>
-            <Link
-              href="/signup"
-              className="inline-flex items-center justify-center px-8 py-4 bg-gray-100 text-gray-950 rounded-xl font-bold text-base hover:bg-white transition-all shadow-xl no-underline"
-            >
-              Get started free
-            </Link>
+          </Reveal>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 mb-12 sm:mb-14">
+            {WHY_CHOOSE.map((item, i) => (
+              <Reveal
+                key={item.title}
+                delay={i * 50}
+                className={i < 3 ? 'lg:col-span-2' : 'lg:col-span-3'}
+              >
+                <div className="h-full rounded-2xl border border-gray-700/50 bg-gray-950/40 p-5 sm:p-6 hover:border-gray-500/50 transition-colors">
+                  <div className="flex items-center gap-2.5 mb-3">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-gray-700/60 bg-gray-900/80 text-[11px] font-bold tabular-nums text-gray-400">
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
+                    <h3 className="text-sm font-bold text-gray-100 tracking-tight">
+                      {item.title}
+                    </h3>
+                  </div>
+                  <p className="text-sm text-gray-500 leading-relaxed">{item.text}</p>
+                </div>
+              </Reveal>
+            ))}
           </div>
-        </Reveal>
+
+          <Reveal delay={80}>
+            <div className="text-center">
+              <p className="text-lg sm:text-xl font-extrabold text-gray-100 tracking-tight max-w-xl mx-auto mb-6 leading-snug">
+                Less chaos. More control. 
+                <br />
+                Everything your organisation needs, all in one place.
+              </p>
+              <Link
+                href="/signup"
+                className="inline-flex items-center justify-center px-8 py-4 bg-gray-100 text-gray-950 rounded-xl font-bold text-base hover:bg-white transition-all shadow-xl no-underline"
+              >
+                Get started free
+              </Link>
+            </div>
+          </Reveal>
+        </div>
       </section>
 
       <style jsx global>{`

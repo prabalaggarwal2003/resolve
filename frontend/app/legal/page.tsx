@@ -1,17 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
 
 export default function LegalPage() {
-  const [activeSection, setActiveSection] = useState<'tos' | 'privacy' | 'copyright'>('tos');
-
-  const scrollToSection = (section: 'tos' | 'privacy' | 'copyright') => {
-    setActiveSection(section);
-    const element = document.getElementById(section);
-    element?.scrollIntoView({ behavior: 'smooth' });
-  };
-
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-950 via-gray-900 to-black">
       {/* Header */}
@@ -30,51 +21,26 @@ export default function LegalPage() {
         </div>
       </header>
 
-      <div className="max-w-5xl mx-auto px-6 py-16">
+      <div className="max-w-7xl mx-auto px-6 py-12">
         {/* Title */}
-        <div className="mb-12">
-          <h1 className="text-5xl font-extrabold text-gray-100 mb-4">Legal</h1>
-          <p className="text-lg text-gray-400">Terms of Service, Privacy Policy & Copyright Notice</p>
+        <div className="mb-10">
+          <h1 className="text-4xl sm:text-5xl font-extrabold text-gray-100 mb-3">Legal</h1>
+          <p className="text-base sm:text-lg text-gray-400">Terms of Service, Privacy Policy & Copyright Notice</p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-          {/* Navigation Sidebar */}
-          <div className="lg:col-span-1">
-            <div className="sticky top-8 bg-gray-900/50 border border-gray-800/60 rounded-xl p-4 backdrop-blur-sm">
-              <p className="text-xs font-semibold text-gray-600 uppercase tracking-widest mb-4">Sections</p>
-              <nav className="space-y-2">
-                {[
-                  { id: 'tos', label: 'Terms of Service' },
-                  { id: 'privacy', label: 'Privacy Policy' },
-                  { id: 'copyright', label: 'Copyright & IP Rights' },
-                ].map(({ id, label }) => (
-                  <button
-                    key={id}
-                    onClick={() => scrollToSection(id as any)}
-                    className={`w-full text-left px-3 py-2 rounded-lg text-sm font-medium transition-all no-underline ${
-                      activeSection === id
-                        ? 'bg-gray-700/60 text-gray-100'
-                        : 'text-gray-400 hover:text-gray-100 hover:bg-gray-800/30'
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </nav>
+        {/* Three sections side by side */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-10">
+          {/* Terms of Service */}
+          <section
+            id="tos"
+            className="scroll-mt-8 h-[560px] flex flex-col overflow-hidden bg-gray-900/40 border border-gray-800/60 rounded-xl backdrop-blur-sm focus:outline-none"
+          >
+            <div className="shrink-0 px-6 pt-6 pb-4 border-b border-gray-800/60">
+              <h2 className="text-xl font-bold text-gray-100 mb-1">Terms of Service</h2>
+              <p className="text-xs text-gray-500">Last Updated: March 16, 2026</p>
             </div>
-          </div>
 
-          {/* Main Content */}
-          <div className="lg:col-span-3 space-y-16">
-            {/* Terms of Service */}
-            <section
-              id="tos"
-              className="bg-gray-900/40 border border-gray-800/60 rounded-xl p-8 backdrop-blur-sm"
-            >
-              <h2 className="text-3xl font-bold text-gray-100 mb-2">Terms of Service</h2>
-              <p className="text-sm text-gray-500 mb-6">Last Updated: March 16, 2026</p>
-
-              <div className="prose prose-invert max-w-none space-y-6">
+            <div className="flex-1 overflow-y-auto px-6 py-5 prose prose-invert prose-sm max-w-none space-y-5">
                 <div>
                   <h3 className="text-xl font-semibold text-gray-200 mb-3">1. Acceptance of Terms</h3>
                   <p className="text-gray-400 leading-relaxed">
@@ -182,12 +148,14 @@ export default function LegalPage() {
             {/* Privacy Policy */}
             <section
               id="privacy"
-              className="bg-gray-900/40 border border-gray-800/60 rounded-xl p-8 backdrop-blur-sm"
+              className="scroll-mt-8 h-[560px] flex flex-col overflow-hidden bg-gray-900/40 border border-gray-800/60 rounded-xl backdrop-blur-sm focus:outline-none"
             >
-              <h2 className="text-3xl font-bold text-gray-100 mb-2">Privacy Policy</h2>
-              <p className="text-sm text-gray-500 mb-6">Last Updated: March 16, 2026</p>
+              <div className="shrink-0 px-6 pt-6 pb-4 border-b border-gray-800/60">
+                <h2 className="text-xl font-bold text-gray-100 mb-1">Privacy Policy</h2>
+                <p className="text-xs text-gray-500">Last Updated: March 16, 2026</p>
+              </div>
 
-              <div className="prose prose-invert max-w-none space-y-6">
+              <div className="flex-1 overflow-y-auto px-6 py-5 prose prose-invert prose-sm max-w-none space-y-5">
                 <div>
                   <h3 className="text-xl font-semibold text-gray-200 mb-3">1. Introduction</h3>
                   <p className="text-gray-400 leading-relaxed">
@@ -333,12 +301,14 @@ export default function LegalPage() {
             {/* Copyright & IP Rights */}
             <section
               id="copyright"
-              className="bg-gray-900/40 border border-gray-800/60 rounded-xl p-8 backdrop-blur-sm"
+              className="scroll-mt-8 h-[560px] flex flex-col overflow-hidden bg-gray-900/40 border border-gray-800/60 rounded-xl backdrop-blur-sm focus:outline-none"
             >
-              <h2 className="text-3xl font-bold text-gray-100 mb-2">Copyright & Intellectual Property Rights</h2>
-              <p className="text-sm text-gray-500 mb-6">Last Updated: March 16, 2026</p>
+              <div className="shrink-0 px-6 pt-6 pb-4 border-b border-gray-800/60">
+                <h2 className="text-xl font-bold text-gray-100 mb-1">Copyright &amp; IP Rights</h2>
+                <p className="text-xs text-gray-500">Last Updated: March 16, 2026</p>
+              </div>
 
-              <div className="prose prose-invert max-w-none space-y-6">
+              <div className="flex-1 overflow-y-auto px-6 py-5 prose prose-invert prose-sm max-w-none space-y-5">
                 <div>
                   <h3 className="text-xl font-semibold text-gray-200 mb-3">1. Ownership of Resolve</h3>
                   <p className="text-gray-400 leading-relaxed">
@@ -493,9 +463,10 @@ export default function LegalPage() {
                 </div>
               </div>
             </section>
+        </div>
 
-            {/* Contact Section */}
-            <section className="bg-gradient-to-r from-gray-800/30 to-gray-900/30 border border-gray-800/60 rounded-xl p-8 backdrop-blur-sm">
+        {/* Contact Section */}
+        <section className="bg-gradient-to-r from-gray-800/30 to-gray-900/30 border border-gray-800/60 rounded-xl p-8 backdrop-blur-sm mb-8">
               <h3 className="text-2xl font-bold text-gray-100 mb-4">Questions or Concerns?</h3>
               <p className="text-gray-400 mb-6">
                 If you have any questions about these legal documents or need to report a violation, please contact us:
@@ -516,13 +487,11 @@ export default function LegalPage() {
               </div>
             </section>
 
-            {/* Footer Notice */}
-            <div className="border-t border-gray-800/60 pt-8 text-center">
-              <p className="text-sm text-gray-500">
-                © 2026 Resolve Technologies Private Limited. All rights reserved. | Based in Delhi, India | Incorporated under Indian law
-              </p>
-            </div>
-          </div>
+        {/* Footer Notice */}
+        <div className="border-t border-gray-800/60 pt-8 text-center">
+          <p className="text-sm text-gray-500">
+            © 2026 Resolve Technologies Private Limited. All rights reserved. | Based in Delhi, India | Incorporated under Indian law
+          </p>
         </div>
       </div>
     </div>
