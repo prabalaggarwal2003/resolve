@@ -57,7 +57,8 @@ app.use('/api/invoices', invoices);
 app.use('/api/reports', reports);
 app.use('/api/report-studio', reportStudio);
 app.use('/api/payments', payments);
-app.use('/api/test-payments', testPayments);
+/** Grants plans without payment. Opt-in for local testing only; never enable on a live server. */
+if (env.enableTestPayments) app.use('/api/test-payments', testPayments);
 app.use('/api/budgets', budgets);
 app.use('/api/procurement', procurement);
 app.use('/api/budget-dashboard', budgetDashboard);

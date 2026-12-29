@@ -42,31 +42,24 @@ async function buildLoginResponse(userId) {
   };
 }
 
-function resolvePreAuthUser(preAuthToken, email) {
-  if (preAuthToken) {
-    try {
-      const decoded = jwt.verify(preAuthToken, env.jwtSecret);
-      if (decoded.purpose !== '2fa_login' || !decoded.id) {
-        return { error: 'Invalid login session. Sign in again.' };
-      }
-      return { userId: decoded.id };
-    } catch {
-      return { error: 'Login session expired. Sign in again.' };
+/** The pre-auth token is the only proof that the password step was completed. */
+function resolvePreAuthUser(preAuthToken) {
+  if (!preAuthToken) {
+    return { error: 'Login session required. Sign in again.' };
+  }
+  try {
+    const decoded = jwt.verify(preAuthToken, env.jwtSecret);
+    if (decoded.purpose !== '2fa_login' || !decoded.id) {
+      return { error: 'Invalid login session. Sign in again.' };
     }
+    return { userId: decoded.id };
+  } catch {
+    return { error: 'Login session expired. Sign in again.' };
   }
-
-  if (!email) {
-    return { error: 'Email or login session required' };
-  }
-
-  return { email: email.toLowerCase().trim() };
 }
 
-async function loadUserFor2faLogin({ userId, email }) {
-  if (userId) {
-    return User.findById(userId).select('+twoFactorSecret +backupCodes');
-  }
-  return User.findOne({ email }).select('+twoFactorSecret +backupCodes');
+async function loadUserFor2faLogin(userId) {
+  return User.findById(userId).select('+twoFactorSecret +backupCodes');
 }
 
 router.post('/setup', protect, async (req, res) => {
@@ -150,19 +143,19 @@ router.post('/verify', protect, async (req, res) => {
 
 router.post('/login', async (req, res) => {
   try {
-    const { email, code, preAuthToken } = req.body;
+    const { code, preAuthToken } = req.body;
     if (!code) {
       return res.status(400).json({ message: 'Authenticator code is required' });
     }
 
-    const resolved = resolvePreAuthUser(preAuthToken, email);
+    const resolved = resolvePreAuthUser(preAuthToken);
     if (resolved.error) return res.status(400).json({ message: resolved.error });
 
-    const identifier = resolved.userId || resolved.email;
+    const identifier = resolved.userId;
     const rateLimitError = checkRateLimit(identifier);
     if (rateLimitError) return res.status(429).json({ message: rateLimitError });
 
-    const user = await loadUserFor2faLogin(resolved);
+    const user = await loadUserFor2faLogin(resolved.userId);
     if (!user || !user.isActive) {
       return res.status(401).json({ message: 'Invalid credentials' });
     }
@@ -191,19 +184,19 @@ router.post('/login', async (req, res) => {
 
 router.post('/recovery', async (req, res) => {
   try {
-    const { email, recoveryCode, preAuthToken } = req.body;
+    const { recoveryCode, preAuthToken } = req.body;
     if (!recoveryCode) {
       return res.status(400).json({ message: 'Recovery code is required' });
     }
 
-    const resolved = resolvePreAuthUser(preAuthToken, email);
+    const resolved = resolvePreAuthUser(preAuthToken);
     if (resolved.error) return res.status(400).json({ message: resolved.error });
 
-    const identifier = resolved.userId || resolved.email;
+    const identifier = resolved.userId;
     const rateLimitError = checkRateLimit(identifier);
     if (rateLimitError) return res.status(429).json({ message: rateLimitError });
 
-    const user = await loadUserFor2faLogin(resolved);
+    const user = await loadUserFor2faLogin(resolved.userId);
     if (!user || !user.isActive) {
       return res.status(401).json({ message: 'Invalid credentials' });
     }

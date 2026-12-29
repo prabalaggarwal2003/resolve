@@ -107,48 +107,6 @@ router.get('/assets/:id', async (req, res) => {
 });
 
 /**
- * Public report page - shows asset and previous issues
- */
-router.get('/report', async (req, res) => {
-  try {
-    const { assetId, assetName } = req.query;
-    if (!assetId) {
-      return res.status(400).json({ message: 'Asset ID is required' });
-    }
-    
-    const asset = await Asset.findById(assetId)
-      .populate('locationId', 'name path type code')
-      .populate('departmentId', 'name')
-      .select(
-        'name assetId category model serialNumber status condition maintenanceReason maintenanceStartDate maintenanceCompletedDate maintenanceHistory purchaseDate vendor cost warrantyExpiry amcExpiry nextMaintenanceDate photos documents locationId departmentId assignedToName assignedToEmployeeCode'
-      )
-      .lean();
-    if (!asset) return res.status(404).json({ message: 'Asset not found' });
-    
-    // Get previous issues for this asset (public — no reporter PII)
-    const previousIssues = await Issue.find({
-      assetId: assetId,
-    })
-      .select('ticketId title status statusId createdAt reports')
-      .sort({ createdAt: -1 })
-      .lean();
-
-    res.json({
-      asset,
-      previousIssues: previousIssues.map((issue) => ({
-        ticketId: issue.ticketId,
-        title: issue.title,
-        status: issue.statusId || issue.status,
-        createdAt: issue.createdAt,
-        reportCount: (issue.reports || []).length,
-      })),
-    });
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
-});
-
-/**
  * Public report config for an asset — issue types + form fields for the org.
  */
 router.get('/report-config', async (req, res) => {

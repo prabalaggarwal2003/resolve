@@ -90,12 +90,33 @@ const ROLES = [
   { title: 'Department Head', desc: 'See everything in your department.' },
 ];
 
+/** `icon` is the path data for a 24×24 stroked icon. */
 const SECURITY = [
-  'Role-based permissions',
-  'Activity logs',
-  'Audit trails',
-  'Org-level data isolation',
-  'Configurable QR visibility',
+  {
+    title: 'Role-based permissions',
+    desc: 'Each role decides what a person can see and change.',
+    icon: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 4 1.5M15.5 19l2 2 4-4.5',
+  },
+  {
+    title: 'Two-factor authentication',
+    desc: 'Turn on a second sign-in step with a code from your authenticator app.',
+    icon: 'M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM9.5 12l2 2 3.5-4M11 18.5h2',
+  },
+  {
+    title: 'Audit trails',
+    desc: 'A record of important changes: who made them, what changed and when.',
+    icon: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7.5V12l3 2',
+  },
+  {
+    title: 'Org-level data isolation',
+    desc: 'Your workspace and data stay separate from every other organization.',
+    icon: 'M12 2.5l8 3v6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10v-6l8-3zM9.5 11.5h5v4h-5zM10.5 11.5V10a1.5 1.5 0 0 1 3 0v1.5',
+  },
+  {
+    title: 'Configurable QR visibility',
+    desc: 'Choose which asset details appear when someone scans a code.',
+    icon: 'M4 4h5v5H4zM15 4h5v5h-5zM4 15h5v5H4zM15 15h2v2h-2zM20 15v2M15 20h2M20 20h.01',
+  },
 ];
 
 const WHY_CHOOSE = [
@@ -593,25 +614,41 @@ export default function LandingBody() {
 
       {/* 10. Security */}
       <section className="relative z-10 w-full py-20 px-6">
-        <div className="max-w-4xl mx-auto text-center">
-          <Reveal>
+        <div className="max-w-5xl mx-auto">
+          <Reveal className="text-center">
             <SectionLabel>Control</SectionLabel>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-100 tracking-tight mt-2 mb-8">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-100 tracking-tight mt-2 mb-10 sm:mb-12">
               Security that stays out of the way
             </h2>
           </Reveal>
-          <Reveal delay={60}>
-            <div className="flex flex-wrap justify-center gap-2.5">
-              {SECURITY.map((item) => (
-                <span
-                  key={item}
-                  className="text-sm text-gray-400 px-3.5 py-2 rounded-lg border border-gray-800 bg-gray-900/50"
-                >
-                  {item}
-                </span>
-              ))}
-            </div>
-          </Reveal>
+          <ul className="flex flex-wrap justify-center gap-x-10 gap-y-8 sm:gap-y-10">
+            {SECURITY.map((item, i) => (
+              <li key={item.title} className="w-full sm:w-[17.5rem]">
+                <Reveal delay={i * 50} className="flex items-start gap-4 text-left">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-gray-700/60 bg-gray-900/80 text-gray-300">
+                    <svg
+                      aria-hidden
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="h-5 w-5"
+                    >
+                      <path d={item.icon} />
+                    </svg>
+                  </span>
+                  <div className="min-w-0">
+                    <h3 className="text-sm font-bold text-gray-100 tracking-tight mb-1">
+                      {item.title}
+                    </h3>
+                    <p className="text-sm text-gray-500 leading-relaxed">{item.desc}</p>
+                  </div>
+                </Reveal>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 

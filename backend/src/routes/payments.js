@@ -113,16 +113,22 @@ router.post('/verify-payment', protect, async (req, res) => {
       return res.status(403).json({ message: 'Only Super Admin can manage subscriptions' });
     }
 
-    const { orderId, paymentId, signature, tier, planType } = req.body;
+    // Any tier or planType in the body is ignored: the plan comes from the order below.
+    const { orderId, paymentId, signature } = req.body;
 
-    if (!orderId || !paymentId || !signature || !tier || !planType) {
+    if (!orderId || !paymentId || !signature) {
       return res.status(400).json({ message: 'Missing required fields' });
+    }
+
+    if (!process.env.RAZORPAY_KEY_SECRET) {
+      console.error('[PAYMENT] RAZORPAY_KEY_SECRET is not set');
+      return res.status(500).json({ message: 'Payment verification is not configured' });
     }
 
     // Verify signature
     const body = orderId + '|' + paymentId;
     const expectedSignature = crypto
-      .createHmac('sha256', process.env.RAZORPAY_KEY_SECRET || 'QMBuza0e9o4PdxcbEfyJd8pZ')
+      .createHmac('sha256', process.env.RAZORPAY_KEY_SECRET)
       .update(body)
       .digest('hex');
 
@@ -136,6 +142,16 @@ router.post('/verify-payment', protect, async (req, res) => {
       return res.status(400).json({ message: 'Payment not captured' });
     }
 
+    // The order was created by our server, so its notes say what was actually paid for.
+    const order = await razorpay.orders.fetch(orderId);
+    const { tier, planType, organizationId } = order.notes || {};
+    if (payment.order_id !== order.id || !PRICES[`${tier}_${planType}`]) {
+      return res.status(400).json({ message: 'Payment does not match a subscription order' });
+    }
+    if (organizationId !== String(req.user.organizationId)) {
+      return res.status(403).json({ message: 'This payment belongs to another organization' });
+    }
+
     const org = await Organization.findById(req.user.organizationId);
     if (!org) return res.status(404).json({ message: 'Organization not found' });
 
@@ -143,9 +159,11 @@ router.post('/verify-payment', protect, async (req, res) => {
     org.subscriptionTier = tier;
     org.subscriptionPlan = planType;
     org.razorpaySubscriptionId = paymentId; // Store payment ID for reference
-    org.subscriptionStartDate = new Date();
+    // Count from the payment date, so resubmitting an old payment cannot extend the plan.
+    const paidAt = new Date(payment.created_at * 1000);
+    org.subscriptionStartDate = paidAt;
     // Set expiry based on plan type
-    const expiry = new Date();
+    const expiry = new Date(paidAt);
     if (planType === 'monthly') {
       expiry.setMonth(expiry.getMonth() + 1);
     } else {
