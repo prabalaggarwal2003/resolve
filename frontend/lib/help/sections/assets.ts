@@ -219,7 +219,7 @@ export const assetManagement: HelpSection = {
           type: 'list',
           items: [
             'Type in the search box to search by ID, name, serial number, tags, assigned person and more.',
-            'Use the filters for Asset group, Status, Category, Department and Location.',
+            'Click Filters to open the filters for Asset group, Status, Category, Department and Location.',
             'Click More filters to build detailed rules, such as “Warranty Expiry before 31 March”.',
             'Use the sort menu to order by date added, cost, name, warranty expiry and more.',
             'Click Columns to show, hide and drag columns into the order you like.',

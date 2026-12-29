@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { FEATURED_INDUSTRIES } from '@/lib/industries';
 import ConnectedScanDemo from './ConnectedScanDemo';
+import ProductTour from './ProductTour';
 import ConnectedSystemGraph from './ConnectedSystemGraph';
 import OrgConfigViz from './OrgConfigViz';
 import { ImportFlow, ReportFlow } from './FlowSteps';
@@ -74,12 +75,13 @@ const MODULES = [
 ] as const;
 
 const SCATTER = [
-  'Spreadsheets',
+  'Assets spreadsheets',
   'WhatsApp chats',
-  'Loose invoices',
+  'Loose vendor invoices',
   'Shared drives',
   'Verbal updates',
   'Lost folders',
+  'Paper records'
 ];
 
 const ROLES = [
@@ -277,7 +279,7 @@ export default function LandingBody() {
                     return (
                       <span
                         key={label}
-                        className="absolute text-xs sm:text-sm px-3 py-1.5 rounded-lg border border-gray-700/60 bg-gray-800/70 text-gray-400 whitespace-nowrap"
+                        className="absolute text-xs sm:text-sm px-3 py-1.5 -ml-4 rounded-lg border border-gray-700/60 bg-gray-800/70 text-gray-400 whitespace-nowrap"
                         style={{
                           left: `${8 + (i % 3) * 28 + (i % 2) * 6}%`,
                           top: `${10 + Math.floor(i / 3) * 36 + (i % 3) * 8}%`,
@@ -308,7 +310,7 @@ export default function LandingBody() {
                   </div>
                   <p className="text-xl font-bold text-gray-100 mb-2">One connected system</p>
                   <p className="text-sm text-gray-500 max-w-xs leading-relaxed">
-                  Bring scattered operational information together and turn it into one clear picture.
+                  Assets, Issues, Business Partners - all in one place.
                   </p>
                 </div>
               </div>
@@ -421,9 +423,12 @@ export default function LandingBody() {
             <QrPanel />
           </Reveal>
         </div>
-        <div className="max-w-5xl mx-auto">
+        <div className="mt-12 max-w-5xl xl:max-w-[min(1240px,90vw)] mx-auto grid grid-cols-1 xl:grid-cols-[360px_minmax(0,1fr)] gap-6">
           <Reveal>
             <ConnectedScanDemo />
+          </Reveal>
+          <Reveal delay={100} className="min-w-0">
+            <ProductTour />
           </Reveal>
         </div>
       </section>

@@ -50,6 +50,7 @@ export default function AssetsListToolbar({
   customFilterFields?: { field: string; label: string; type: 'text' | 'number' | 'date' | 'select' }[];
 }) {
   const [showColumns, setShowColumns] = useState(false);
+  const [showBasicFilters, setShowBasicFilters] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const [showViews, setShowViews] = useState(false);
   const [viewName, setViewName] = useState('');
@@ -144,6 +145,19 @@ export default function AssetsListToolbar({
 
   const basicFilters = normalizeBasicFilters(prefs.basicFilters);
 
+  const nameById = (items: { _id: string; name: string }[], id: string, fallback: string) =>
+    items.find((item) => item._id === id)?.name || fallback;
+
+  /** Shown on the collapsed bar, since saved filters still apply while it is closed. */
+  const activeBasicFilters = [
+    basicFilters.groupId && nameById(assetGroups, basicFilters.groupId, 'Asset group'),
+    basicFilters.status && (STATUS_LABELS[basicFilters.status] || basicFilters.status),
+    basicFilters.category,
+    basicFilters.departmentId && nameById(departments, basicFilters.departmentId, 'Department'),
+    basicFilters.locationIds.length === 1 && nameById(locations, basicFilters.locationIds[0], '1 location'),
+    basicFilters.locationIds.length > 1 && `${basicFilters.locationIds.length} locations`,
+  ].filter(Boolean) as string[];
+
   const setBasicFilter = <K extends keyof typeof DEFAULT_BASIC_FILTERS>(
     key: K,
     value: (typeof DEFAULT_BASIC_FILTERS)[K]
@@ -217,81 +231,108 @@ export default function AssetsListToolbar({
         )}
       </div>
 
-      <div className="rounded-lg border border-gray-700/50 bg-gray-900/30 p-3">
-        <p className="text-[10px] font-semibold text-violet-400/80 uppercase tracking-widest mb-2">Filters</p>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-          <div>
-            <label className="text-[10px] text-gray-500 uppercase tracking-wide mb-1 block">Asset group</label>
-            <select
-              value={basicFilters.groupId}
-              onChange={(e) => setBasicFilter('groupId', e.target.value)}
-              className={`${inputClass} w-full`}
-            >
-              <option value="">All groups</option>
-              {assetGroups.map((g) => (
-                <option key={g._id} value={g._id}>{g.name}</option>
-              ))}
-            </select>
+      <div className="rounded-lg border border-gray-700/50 bg-gray-900/30">
+        <button
+          type="button"
+          onClick={() => setShowBasicFilters((s) => !s)}
+          aria-expanded={showBasicFilters}
+          aria-controls="asset-basic-filters"
+          className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-gray-800/40 transition-colors"
+        >
+          <span className="shrink-0 text-[10px] font-semibold text-violet-400/80 uppercase tracking-widest">
+            Filters{activeBasicFilters.length ? ` (${activeBasicFilters.length})` : ''}
+          </span>
+          <span className="min-w-0 flex-1 truncate text-xs text-gray-400">
+            {!showBasicFilters && activeBasicFilters.join(' · ')}
+          </span>
+          <svg
+            aria-hidden
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className={`h-4 w-4 shrink-0 text-gray-500 transition-transform ${showBasicFilters ? 'rotate-180' : ''}`}
+          >
+            <path d="M5 7.5l5 5 5-5" />
+          </svg>
+        </button>
+        <div id="asset-basic-filters" hidden={!showBasicFilters} className="px-3 pb-3 pt-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+            <div>
+              <label className="text-[10px] text-gray-500 uppercase tracking-wide mb-1 block">Asset group</label>
+              <select
+                value={basicFilters.groupId}
+                onChange={(e) => setBasicFilter('groupId', e.target.value)}
+                className={`${inputClass} w-full`}
+              >
+                <option value="">All groups</option>
+                {assetGroups.map((g) => (
+                  <option key={g._id} value={g._id}>{g.name}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="text-[10px] text-gray-500 uppercase tracking-wide mb-1 block">Status</label>
+              <select
+                value={basicFilters.status}
+                onChange={(e) => setBasicFilter('status', e.target.value)}
+                className={`${inputClass} w-full`}
+              >
+                <option value="">All statuses</option>
+                {Object.entries(STATUS_LABELS).map(([value, label]) => (
+                  <option key={value} value={value}>{label}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="text-[10px] text-gray-500 uppercase tracking-wide mb-1 block">Category</label>
+              <select
+                value={basicFilters.category}
+                onChange={(e) => setBasicFilter('category', e.target.value)}
+                className={`${inputClass} w-full`}
+              >
+                <option value="">All categories</option>
+                {categories.map((cat) => (
+                  <option key={cat} value={cat}>{cat}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="text-[10px] text-gray-500 uppercase tracking-wide mb-1 block">Department</label>
+              <select
+                value={basicFilters.departmentId}
+                onChange={(e) => setBasicFilter('departmentId', e.target.value)}
+                className={`${inputClass} w-full`}
+              >
+                <option value="">All departments</option>
+                {departments.map((d) => (
+                  <option key={d._id} value={d._id}>{d.name}</option>
+                ))}
+              </select>
+            </div>
           </div>
-          <div>
-            <label className="text-[10px] text-gray-500 uppercase tracking-wide mb-1 block">Status</label>
-            <select
-              value={basicFilters.status}
-              onChange={(e) => setBasicFilter('status', e.target.value)}
-              className={`${inputClass} w-full`}
-            >
-              <option value="">All statuses</option>
-              {Object.entries(STATUS_LABELS).map(([value, label]) => (
-                <option key={value} value={value}>{label}</option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="text-[10px] text-gray-500 uppercase tracking-wide mb-1 block">Category</label>
-            <select
-              value={basicFilters.category}
-              onChange={(e) => setBasicFilter('category', e.target.value)}
-              className={`${inputClass} w-full`}
-            >
-              <option value="">All categories</option>
-              {categories.map((cat) => (
-                <option key={cat} value={cat}>{cat}</option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="text-[10px] text-gray-500 uppercase tracking-wide mb-1 block">Department</label>
-            <select
-              value={basicFilters.departmentId}
-              onChange={(e) => setBasicFilter('departmentId', e.target.value)}
-              className={`${inputClass} w-full`}
-            >
-              <option value="">All departments</option>
-              {departments.map((d) => (
-                <option key={d._id} value={d._id}>{d.name}</option>
-              ))}
-            </select>
-          </div>
-        </div>
-        <div className="mt-3 pt-3 border-t border-gray-700/40">
-          <LocationTreePicker
-            tree={locationTree}
-            multiple
-            value={basicFilters.locationIds}
-            onChange={(ids) => setBasicFilter('locationIds', ids)}
-            label="Location"
-            compact
-            hideHint
-          />
-          <label className="mt-2 flex items-center gap-2 text-xs text-gray-400 cursor-pointer select-none">
-            <input
-              type="checkbox"
-              checked={basicFilters.locationIncludeChildren}
-              onChange={(e) => setBasicFilter('locationIncludeChildren', e.target.checked)}
-              className="rounded border-gray-600 bg-gray-800 text-blue-500 focus:ring-blue-500/40"
+          <div className="mt-3 pt-3 border-t border-gray-700/40">
+            <LocationTreePicker
+              tree={locationTree}
+              multiple
+              value={basicFilters.locationIds}
+              onChange={(ids) => setBasicFilter('locationIds', ids)}
+              label="Location"
+              compact
+              hideHint
             />
-            Include child locations
-          </label>
+            <label className="mt-2 flex items-center gap-2 text-xs text-gray-400 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={basicFilters.locationIncludeChildren}
+                onChange={(e) => setBasicFilter('locationIncludeChildren', e.target.checked)}
+                className="rounded border-gray-600 bg-gray-800 text-blue-500 focus:ring-blue-500/40"
+              />
+              Include child locations
+            </label>
+          </div>
         </div>
       </div>
 
