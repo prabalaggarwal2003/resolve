@@ -119,10 +119,15 @@ router.post('/verify-payment', protect, async (req, res) => {
       return res.status(400).json({ message: 'Missing required fields' });
     }
 
+    if (!process.env.RAZORPAY_KEY_SECRET) {
+      console.error('[PAYMENT] RAZORPAY_KEY_SECRET is not set');
+      return res.status(500).json({ message: 'Payment verification is not configured' });
+    }
+
     // Verify signature
     const body = orderId + '|' + paymentId;
     const expectedSignature = crypto
-      .createHmac('sha256', process.env.RAZORPAY_KEY_SECRET || 'QMBuza0e9o4PdxcbEfyJd8pZ')
+      .createHmac('sha256', process.env.RAZORPAY_KEY_SECRET)
       .update(body)
       .digest('hex');
 
