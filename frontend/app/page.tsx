@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import LandingBody from '@/components/landing/LandingBody';
+import LandingFaq from '@/components/landing/LandingFaq';
 import LandingFooter from '@/components/landing/LandingFooter';
 
 // ════════════════════════════════════════════════════════════════════════════════════
@@ -411,6 +412,9 @@ export default function HomePage() {
 
 			{/* ── Landing content (below wordmark) ── */}
 			<LandingBody />
+
+			{/* ── FAQ ── */}
+			<LandingFaq />
 
 			{/* ── Pricing ── */}
 			<section id="pricing" className="scroll-mt-20 relative z-10 w-full py-24 px-6 border-t border-gray-800/60">
